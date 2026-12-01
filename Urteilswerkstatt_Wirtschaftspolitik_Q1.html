@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Werkstatt Wirtschaftspolitik</title>
+<style>
+  :root { --ink:#111; --grey:#595959; --line:#a6a6a6; --soft:#f4f4f4; --ok:#1d6b2f; --warn:#8a5a00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Times New Roman", Times, Georgia, serif; color:var(--ink); background:#fff; font-size:18px; line-height:1.45; }
+  main { max-width: 920px; margin: 0 auto; padding: 18px 18px 60px; }
+  h1 { font-size: 30px; text-align:center; margin: 10px 0 2px; }
+  .sub { text-align:center; color:var(--grey); margin:0 0 18px; }
+  h2 { font-size: 22px; margin: 26px 0 8px; }
+  h3 { font-size: 18px; margin: 18px 0 6px; }
+  p { margin: 6px 0 10px; }
+  .muted { color: var(--grey); }
+  .small { font-size: 15px; }
+  .box { border:1px solid #000; padding: 12px 14px; margin: 10px 0 14px; }
+  .hint { border:1px dashed var(--line); padding: 8px 12px; margin: 10px 0; font-size:16px; color:var(--grey); }
+  nav.steps { display:flex; gap:6px; flex-wrap:wrap; margin: 6px 0 14px; border-bottom:1px solid #000; padding-bottom:8px; }
+  nav.steps button { flex:1 1 140px; }
+  button, .btn { font: inherit; font-size:16px; border:1px solid #000; background:#fff; color:#000; padding:9px 12px; border-radius:4px; cursor:pointer; min-height:44px; }
+  button.primary { background:#000; color:#fff; }
+  button.on { background:#000; color:#fff; }
+  button:disabled { opacity:.4; cursor:default; }
+  nav.steps button.done::after { content:" ✓"; }
+  input[type=text], textarea { font: inherit; font-size:17px; width:100%; border:1px solid var(--line); border-radius:4px; padding:8px 10px; background:#fff; }
+  textarea { min-height: 110px; resize: vertical; }
+  label.radio { display:block; padding:6px 0; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px; }
+  @media (max-width: 680px){ .grid { grid-template-columns:1fr; } }
+  .field { border:1px solid #000; min-height:120px; padding:8px; }
+  .field h4 { margin:0 0 6px; font-size:16px; }
+  .field h4 span { font-weight:normal; color:var(--grey); }
+  .card { border:1px solid var(--line); border-radius:4px; padding:8px 10px; margin:6px 0; background:#fff; cursor:pointer; font-size:16px; }
+  .card.sel { outline:2px solid #000; }
+  .card .tag { font-size:13px; color:var(--grey); }
+  .card.right { border-left:5px solid var(--ok); }
+  .card.wrong { border-left:5px solid var(--warn); }
+  .fb { font-size:14px; margin-top:4px; }
+  .fb.ok { color:var(--ok); } .fb.no { color:var(--warn); }
+  .chooser { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0 4px; }
+  .pool { border:1px dashed var(--line); padding:8px; min-height:60px; }
+  .seg { display:flex; gap:4px; flex-wrap:wrap; margin:6px 0; }
+  .seg button { min-height:36px; padding:5px 10px; font-size:15px; }
+  .wcard { border-bottom:1px solid var(--line); padding:8px 0; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 6px; }
+  .chips button { min-height:34px; font-size:14px; padding:4px 8px; border-color:var(--line); }
+  .cheat { background:var(--soft); padding:10px 12px; font-size:15px; margin:8px 0 14px; }
+  .cheat ul { margin:4px 0 4px 18px; padding:0; }
+  .counter { font-size:15px; color:var(--grey); text-align:right; }
+  .check { display:flex; gap:8px; align-items:flex-start; padding:5px 0; border-bottom:1px solid #eee; }
+  .check .sym { width:22px; flex:none; font-weight:bold; }
+  .sym.ok { color:var(--ok); } .sym.no { color:var(--warn); }
+  .footer { margin-top:40px; text-align:center; font-size:13px; color:var(--grey); font-style:italic; }
+  .modes { display:flex; gap:8px; margin: 4px 0 14px; }
+  .modes button { flex:1 1 0; font-size:17px; }
+  details.textpanel { border:1px solid #000; padding:8px 12px; margin:6px 0 14px; }
+  details.textpanel summary { cursor:pointer; font-weight:bold; }
+  .ktext { margin-top:8px; font-size:16px; line-height:1.5; }
+  .kline { display:flex; gap:10px; }
+  .kline .no { width:24px; flex:none; text-align:right; color:var(--grey); font-size:13px; padding-top:2px; }
+  .kline.abs { margin-top:6px; }
+  details.sol { border:1px dashed var(--line); padding:6px 10px; margin:10px 0; }
+  details.sol summary { cursor:pointer; color:var(--grey); }
+  details.sol[open] { background:var(--soft); }
+  .absrow { border-bottom:1px solid var(--line); padding:8px 0; }
+  .absrow select, .mrow select { font:inherit; font-size:16px; padding:6px; min-height:40px; border:1px solid var(--line); border-radius:4px; background:#fff; max-width:100%; }
+  .mrow { border-bottom:1px solid var(--line); padding:10px 0; }
+  .quote { font-style:italic; }
+  .needhint { color:var(--warn); font-size:14px; }
+  .twocol { display:grid; grid-template-columns: 1fr 1fr; gap:10px; }
+  @media (max-width: 680px){ .twocol { grid-template-columns:1fr; } }
+  .hidden { display:none !important; }
+  #printout { display:none; }
+  @media print {
+    body { font-size: 12pt; }
+    main, nav { display:none !important; }
+    #printout { display:block; padding: 0; }
+    #printout h1 { font-size:18pt; text-align:left; margin:0 0 4pt; }
+    #printout h2 { font-size:13pt; margin:12pt 0 4pt; }
+    #printout table { border-collapse:collapse; width:100%; font-size:10.5pt; }
+    #printout td, #printout th { border-bottom:0.5pt solid #999; padding:3pt 4pt; vertical-align:top; text-align:left; }
+    #printout th { border-top:1pt solid #000; border-bottom:1pt solid #000; }
+    #printout .meta { color:#555; font-size:10pt; }
+    #printout p { text-align: justify; margin: 0 0 6pt; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Werkstatt Wirtschaftspolitik</h1>
+  <p class="sub">Kommentare analysieren – Urteile begründen</p>
+  <div class="modes" id="modes"></div>
+
+  <div style="margin-bottom:8px"><label class="small muted" for="name">Name</label><input type="text" id="name" autocomplete="off"></div>
+
+  <!-- ===================== ANALYSEWERKSTATT ===================== -->
+  <div id="analyseWrap">
+  <nav class="steps" id="asteps"></nav>
+  <details class="textpanel" id="textPanel" open>
+    <summary>M1 „Wer jetzt spart, spart sich arm“ – Text mit Zeilennummern (antippen zum Ein-/Ausklappen)</summary>
+    <p class="small" style="margin:8px 0 0"><i>Ein Kommentar von Johanna Krüger</i></p>
+    <div class="ktext" id="ktext"></div>
+    <p class="small muted" style="margin-top:8px">Übungstext, für den Unterricht verfasst; Autorin fiktiv. Die Schlusswendung spielt auf ein Zitat von John Maynard Keynes an (1923).</p>
+  </details>
+
+  <section id="a1">
+    <h2>1 · Einleitung</h2>
+    <p>Eine gute Einleitung nennt <b>Autorin, Textsorte, Titel, Thema</b> und den <b>Anlass</b>. Fülle die Felder aus – daraus entsteht ein Vorschlag für deinen Einleitungssatz.</p>
+    <div class="twocol">
+      <div><label class="small muted">Autorin</label><input type="text" data-af="autorin"></div>
+      <div><label class="small muted">Textsorte</label>
+        <select data-af="textsorte" style="font:inherit;font-size:17px;padding:8px;width:100%;border:1px solid var(--line);border-radius:4px;background:#fff">
+          <option value="">– bitte wählen –</option><option>Kommentar</option><option>Bericht</option><option>Interview</option><option>Rede</option><option>Sachtext</option></select></div>
+      <div><label class="small muted">Thema (… geht es um die Frage, ob …)</label><input type="text" data-af="thema"></div>
+      <div><label class="small muted">Anlass (mit Zeilenangabe)</label><input type="text" data-af="anlass"></div>
+    </div>
+    <p class="box small" id="einPreview"></p>
+    <div class="row"><button id="einTake">Vorschlag übernehmen</button></div>
+    <label class="small muted">Dein Einleitungssatz</label>
+    <textarea data-af="ein" style="min-height:80px"></textarea>
+    <details class="sol" data-need="ein"><summary>Lösung aufklappen</summary><div id="sol1"></div></details>
+    <div class="row"><button class="primary" data-ago="2">Weiter zu 2 · Position</button></div>
+  </section>
+
+  <section id="a2" class="hidden">
+    <h2>2 · Position</h2>
+    <p>Formuliere die <b>Kernthese</b> der Autorin in ein bis zwei eigenen Sätzen. Belege sie mit Zeilenangaben. Tipp: Titel, erster und letzter Absatz verraten die Position meist am deutlichsten.</p>
+    <textarea data-af="pos" placeholder="Die Autorin vertritt die Position, dass …"></textarea>
+    <div style="max-width:300px"><label class="small muted">Belege (Zeilen)</label><input type="text" data-af="posZ" placeholder="z. B. Z. 3 f., …"></div>
+    <details class="sol" data-need="pos"><summary>Lösung aufklappen</summary><div id="sol2"></div></details>
+    <div class="row"><button data-ago="1">Zurück</button><button class="primary" data-ago="3">Weiter zu 3 · Argumentationsgang</button></div>
+  </section>
+
+  <section id="a3" class="hidden">
+    <h2>3 · Argumentationsgang</h2>
+    <p>Welche Aufgabe erfüllt jeder Absatz im Gedankengang? Wähle eine Funktion und notiere den Inhalt in Stichworten. Jede Funktion kommt genau einmal vor.</p>
+    <div id="absaetze"></div>
+    <div class="row" style="margin-top:12px"><button class="primary" id="aCheck3">Abgleichen</button><span class="small muted" id="aInfo3"></span></div>
+    <div class="hint">In der Klausur schreibst du den Argumentationsgang in ganzen Sätzen, z. B.: „Zunächst … (Z. …). Anschließend begründet sie … Im Folgenden greift sie den Einwand auf, dass … Abschließend fordert sie …“</div>
+    <div class="row"><button data-ago="2">Zurück</button><button class="primary" data-ago="4">Weiter zu 4 · Sprachliche Mittel</button></div>
+  </section>
+
+  <section id="a4" class="hidden">
+    <h2>4 · Sprachliche Mittel und ihre Funktion</h2>
+    <p>Bestimme bei jeder Textstelle das sprachliche Mittel und erkläre in einem Satz seine <b>Funktion</b>. Nur das Mittel zu benennen bringt in der Klausur kaum Punkte – entscheidend ist, wozu die Autorin es einsetzt.</p>
+    <div id="mittel"></div>
+    <div class="row" style="margin-top:12px"><button class="primary" id="aCheck4">Abgleichen</button><span class="small muted" id="aInfo4"></span></div>
+    <div class="row" style="margin-top:12px"><button data-ago="3">Zurück</button><button class="primary" data-ago="5">Weiter zu 5 · Zuordnung und Intention</button></div>
+  </section>
+
+  <section id="a5" class="hidden">
+    <h2>5 · Zuordnung und Intention</h2>
+    <p><b>Welcher wirtschaftspolitischen Konzeption lässt sich die Position zuordnen?</b></p>
+    <div id="konzWahl"></div>
+    <p style="margin-top:10px">Zwei Belege: Welche <b>Grundannahme</b> der Konzeption zeigt sich an welcher Stelle?</p>
+    <div class="twocol">
+      <div><label class="small muted">Beleg 1: Zeile</label><input type="text" data-af="b1z"></div>
+      <div><label class="small muted">Beleg 1: Grundannahme</label><input type="text" data-af="b1g"></div>
+      <div><label class="small muted">Beleg 2: Zeile</label><input type="text" data-af="b2z"></div>
+      <div><label class="small muted">Beleg 2: Grundannahme</label><input type="text" data-af="b2g"></div>
+    </div>
+    <h3>Zuordnungsabsatz</h3>
+    <div class="chips" id="zuoChips"></div>
+    <textarea data-af="zuo" id="a_zuo" style="min-height:140px"></textarea>
+    <details class="sol" data-need="zuo"><summary>Musterabsatz aufklappen</summary><div id="sol5a"></div></details>
+    <h3>Intention</h3>
+    <p class="small">Was will die Autorin bei wem erreichen?</p>
+    <textarea data-af="int" style="min-height:80px" placeholder="Die Autorin will … überzeugen, dass …"></textarea>
+    <details class="sol" data-need="int"><summary>Lösung aufklappen</summary><div id="sol5b"></div></details>
+    <div class="row"><button data-ago="4">Zurück</button><button class="primary" data-ago="6">Weiter zu 6 · Selbstcheck</button></div>
+  </section>
+
+  <section id="a6" class="hidden">
+    <h2>6 · Selbstcheck und Sichern</h2>
+    <h3>Meine Analyse …</h3>
+    <div id="aManual"></div>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="aPrintBtn">Als PDF sichern / drucken</button>
+      <button id="aCopyBtn">Notizen kopieren</button>
+      <span class="small muted" id="aCopyInfo"></span>
+    </div>
+    <div class="hint">Weiter geht es in der Urteilswerkstatt (oben umschalten). In der Klausur folgt auf die Analyse die Beurteilung.</div>
+    <div class="row" style="margin-top:20px"><button data-ago="5">Zurück</button><button id="aResetBtn">Analyse löschen und neu beginnen</button></div>
+  </section>
+  </div>
+
+  <!-- ===================== URTEILSWERKSTATT ===================== -->
+  <div id="urteilWrap" class="hidden">
+  <div style="margin-bottom:8px"><label class="small muted">Streitfrage</label><div class="row" id="frageWahl"></div></div>
+  <nav class="steps" id="steps"></nav>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h2>1 · Argumente sortieren</h2>
+    <div class="box" id="frageBox"></div>
+    <p>Tippe ein Argument an und lege es in eines der vier Felder. Spricht es <b>für oder gegen</b> die Forderung? Und geht es um <b>Effizienz</b> (Wirkt die Maßnahme? Welche Nebenwirkungen?) oder um <b>Legitimität</b> (Ist sie gerecht, rechtlich zulässig, demokratisch gewollt?)</p>
+    <h3>Noch nicht zugeordnet</h3>
+    <div class="pool" id="pool"></div>
+    <div class="row" style="margin:10px 0">
+      <input type="text" id="ownText" placeholder="Eigenes Argument ergänzen …" style="flex:1 1 300px">
+      <button id="ownAdd">Hinzufügen</button>
+    </div>
+    <div class="grid" id="fields"></div>
+    <div class="row" style="margin-top:14px">
+      <button class="primary" id="checkBtn">Zuordnung abgleichen</button>
+      <span class="small muted" id="checkInfo"></span>
+    </div>
+    <div class="hint">Manche Zuordnungen sind diskutierbar. Wenn du anders entschieden hast als die fachliche Einordnung, ist das kein Fehler, solange du es begründen kannst. Du kannst Karten jederzeit verschieben: einfach antippen.</div>
+    <div class="row"><button class="primary" data-go="2">Weiter zu 2 · Gewichten</button></div>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2" class="hidden">
+    <h2>2 · Gewichten</h2>
+    <p>Nicht jedes Argument ist gleich wichtig. Gib jedem Argument ein Gewicht. Bei <b>stark</b> begründest du in einem Satz, warum es gerade in der Lage 2026 schwer wiegt.</p>
+    <div id="weights"></div>
+    <h3>Abwägung</h3>
+    <div class="box">
+      <p><b>Welches Kriterium wiegt in dieser Frage für dich schwerer?</b></p>
+      <div id="kritWahl"></div>
+      <textarea id="kritWhy" placeholder="… weil …" style="min-height:70px"></textarea>
+      <p style="margin-top:12px"><b>Deine Tendenz</b></p>
+      <div id="tendWahl"></div>
+      <input type="text" id="bedingung" placeholder="Falls „Ja, unter Bedingungen“: Welche Bedingungen?">
+    </div>
+    <div class="row"><button data-go="1">Zurück</button><button class="primary" data-go="3">Weiter zu 3 · Schreiben</button></div>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3" class="hidden">
+    <h2>3 · Urteil schreiben</h2>
+    <p>Schreibe in ganzen Sätzen. Die Satzanfänge kannst du antippen, um sie einzufügen – den Rest formulierst du selbst. Ziel: etwa eine Seite (ca. 350–500 Wörter).</p>
+    <div class="cheat" id="cheat"></div>
+    <div id="writer"></div>
+    <p class="counter" id="wc"></p>
+    <div class="row"><button data-go="2">Zurück</button><button class="primary" data-go="4">Weiter zu 4 · Prüfen und abgeben</button></div>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4" class="hidden">
+    <h2>4 · Prüfen und abgeben</h2>
+    <h3>Automatische Hinweise</h3>
+    <p class="small muted">Das Tool prüft nur Äußerlichkeiten – ob dein Urteil überzeugt, entscheidet dein Text.</p>
+    <div id="auto"></div>
+    <h3>Selbstcheck: Mein Urteil …</h3>
+    <div id="manual"></div>
+    <h3>Abgeben</h3>
+    <div class="row">
+      <button class="primary" id="printBtn">Als PDF sichern / drucken</button>
+      <button id="copyBtn">Text kopieren</button>
+      <span class="small muted" id="copyInfo"></span>
+    </div>
+    <div class="hint">Auf dem iPad: Im Druckdialog oben auf das Teilen-Symbol tippen und das PDF sichern bzw. direkt im Klassenteam abgeben (je nach iOS-Version heißt der Punkt etwas anders). Deine Eingaben werden in diesem Browser automatisch gespeichert.</div>
+    <div class="row" style="margin-top:20px"><button data-go="3">Zurück</button><button id="resetBtn">Alles löschen und neu beginnen</button></div>
+  </section>
+  </div>
+
+  <p class="footer">© Lohku · Werkstatt Wirtschaftspolitik · Zahlen: Bundesagentur für Arbeit (Durchschnitt Januar bis Oktober 2026), Destatis (vorläufig)</p>
+</main>
+
+<div id="printout"></div>
+
+<script>
+"use strict";
+// ------------------------------------------------------------------ Inhalte
+const FELDER = {
+  pe: { kurz: "Dafür · Effizienz", lang: "spricht dafür – Effizienz" },
+  pl: { kurz: "Dafür · Legitimität", lang: "spricht dafür – Legitimität" },
+  ce: { kurz: "Dagegen · Effizienz", lang: "spricht dagegen – Effizienz" },
+  cl: { kurz: "Dagegen · Legitimität", lang: "spricht dagegen – Legitimität" },
+};
+const KONZ = { N: "typisch nachfrageorientiert", A: "typisch angebotsorientiert", "": "" };
+const WHY = {
+  pe: "Es geht darum, ob die Maßnahme ihr Ziel (Wachstum, Beschäftigung) erreicht – ein Effizienzargument für die Forderung.",
+  pl: "Es geht um Gerechtigkeit, Recht oder demokratische Verantwortung – ein Legitimitätsargument für die Forderung.",
+  ce: "Es geht um Wirkung und Nebenwirkungen der Maßnahme – ein Effizienzargument gegen die Forderung.",
+  cl: "Es geht um Gerechtigkeit, Recht oder die Verteilung von Lasten – ein Legitimitätsargument gegen die Forderung.",
+};
+const FRAGEN = {
+  A: {
+    knopf: "50-Mrd.-Programm",
+    titel: "Soll der Staat ein kreditfinanziertes Investitionsprogramm über 50 Mrd. € auflegen?",
+    lage: "Herbst 2026: Die Arbeitslosenquote liegt im Durchschnitt bei 6,4 %, die Inflationsrate erreichte im Oktober 2,8 %. Unternehmen investieren zurückhaltend, viele Haushalte sparen; zugleich klagen Betriebe über hohe Energiepreise, Bürokratie und fehlende Fachkräfte. Die Ökonomin Leonie Brandt fordert: 50 Mrd. € für Schulen, Schienen und Wärmenetze – notfalls auf Kredit.",
+    kurzfrage: "ob der Staat in der Lage vom Herbst 2026 ein kreditfinanziertes Investitionsprogramm über 50 Mrd. € auflegen soll",
+    karten: [
+      { id: "a1", f: "pe", k: "N", t: "In der Flaute stehen Maschinen still und Arbeitskräfte warten auf Aufträge. Zusätzliche Staatsausgaben werden zu Einkommen und erhöhen Produktion und Beschäftigung um ein Mehrfaches (Multiplikator)." },
+      { id: "a2", f: "pe", k: "", t: "Investitionen in Schienen, Netze und Schulen verbessern langfristig auch die Bedingungen für Unternehmen – sie wirken also zugleich auf der Angebotsseite." },
+      { id: "a3", f: "pe", k: "N", t: "Ohne staatliche Nachfrage droht eine Abwärtsspirale aus Angstsparen, Entlassungen und sinkenden Steuereinnahmen." },
+      { id: "a4", f: "pl", k: "N", t: "Der Staat hat eine soziale Verantwortung, Arbeitslosigkeit zu verhindern (Sozialstaatsprinzip, Art. 20 GG)." },
+      { id: "a5", f: "pl", k: "", t: "Sanierte Schulen und Brücken nützen gerade der nächsten Generation. Deshalb ist es gerecht, wenn auch sie über Kredite mitbezahlt." },
+      { id: "a6", f: "pl", k: "", t: "Die Schuldenbremse erlaubt im Abschwung zusätzliche Kredite; über ein solches Programm entscheidet das gewählte Parlament." },
+      { id: "a7", f: "ce", k: "A", t: "Bei 2,8 % Inflation und ausgelasteten Baufirmen treibt zusätzliche Nachfrage vor allem die Preise – nicht die Beschäftigung." },
+      { id: "a8", f: "ce", k: "A", t: "Planung, Ausschreibung und Genehmigung dauern oft Jahre. Das Geld wirkt womöglich erst im nächsten Aufschwung (Time-Lag)." },
+      { id: "a9", f: "ce", k: "A", t: "Leiht sich der Staat 50 Mrd. €, steigen die Zinsen; private Investitionen werden verdrängt (Crowding-out)." },
+      { id: "a10", f: "ce", k: "A", t: "Das eigentliche Problem liegt auf der Angebotsseite (Energiekosten, Bürokratie, Fachkräftemangel). Mehr Nachfrage löst es nicht." },
+      { id: "a11", f: "cl", k: "A", t: "Neue Schulden und Zinsen belasten künftige Haushalte – und damit die junge Generation." },
+      { id: "a12", f: "cl", k: "", t: "Die Schuldenbremse im Grundgesetz begrenzt neue Kredite; größere Ausnahmen sind nur für Notlagen vorgesehen. Ist eine Flaute eine Notlage?" },
+      { id: "a13", f: "cl", k: "", t: "Vom Programm profitieren vor allem einzelne Branchen wie die Bauwirtschaft – bezahlen müssen alle." },
+    ],
+  },
+  B: {
+    knopf: "Kompromissvorschlag",
+    titel: "Soll die Politik den Kompromissvorschlag aus der Talkshow umsetzen?",
+    lage: "Der Vorschlag: Ein auf zwei Jahre befristetes Investitionsprogramm über 25 Mrd. € für Schulen, Schiene und Stromnetze – zur Hälfte über Kredite im Rahmen der Schuldenbremse, zur Hälfte über den Abbau umweltschädlicher Subventionen finanziert. Dazu ein Gesetz, das Genehmigungsverfahren für Unternehmen und öffentliche Bauprojekte auf höchstens ein Jahr begrenzt. (Lage Herbst 2026: Arbeitslosenquote 6,4 %, Inflationsrate 2,8 %.)",
+    kurzfrage: "ob die Politik den Kompromissvorschlag aus der Talkshow umsetzen soll",
+    karten: [
+      { id: "b1", f: "pe", k: "N", t: "Öffentliche Investitionen wirken doppelt: kurzfristig auf die Nachfrage, langfristig auf das Produktionspotenzial." },
+      { id: "b2", f: "pe", k: "A", t: "Schnellere Genehmigungen verkürzen Time-Lags und lösen zugleich ein Angebotsproblem der Unternehmen." },
+      { id: "b3", f: "pe", k: "", t: "Die Befristung auf zwei Jahre begrenzt das Risiko, dass das Programm später im Aufschwung die Preise anheizt." },
+      { id: "b4", f: "pl", k: "", t: "Die Lasten werden verteilt: halb über Kredite, halb über den Abbau von Subventionen." },
+      { id: "b5", f: "pl", k: "", t: "Der Abbau umweltschädlicher Subventionen passt zu den Klimazielen und nützt künftigen Generationen." },
+      { id: "b6", f: "pl", k: "", t: "Der Vorschlag bleibt im Rahmen der Schuldenbremse und ist damit verfassungsrechtlich unproblematisch." },
+      { id: "b7", f: "ce", k: "N", t: "25 Mrd. € sind gut ein halbes Prozent der Wirtschaftsleistung. Bei einem realen Multiplikator um 1 ist der Impuls kaum spürbar." },
+      { id: "b8", f: "ce", k: "N", t: "Der Subventionsabbau entzieht an anderer Stelle Kaufkraft und belastet Betriebe – unter dem Strich steigt die Nachfrage kaum." },
+      { id: "b9", f: "ce", k: "", t: "Ein Gesetz allein beschleunigt keine Behörde, der Planerinnen, Planer und Ingenieure fehlen." },
+      { id: "b10", f: "ce", k: "A", t: "Auch halb so viele neue Schulden erhöhen die Zinslast und können private Investitionen verdrängen (Crowding-out)." },
+      { id: "b11", f: "cl", k: "", t: "Wer bisher Subventionen erhält (z. B. Pendler, einzelne Branchen), trägt plötzlich die Kosten." },
+      { id: "b12", f: "cl", k: "", t: "Schnellere Verfahren können Beteiligungsrechte von Bürgerinnen und Bürgern sowie Umweltprüfungen einschränken." },
+      { id: "b13", f: "cl", k: "A", t: "Neue Kredite engen die Haushalte künftiger Regierungen ein." },
+    ],
+  },
+};
+const ABSCHNITTE = [
+  { key: "ein", titel: "Einleitung", hilfe: "Streitfrage aufgreifen, Kriterien nennen",
+    chips: ["Die Frage, ", "Um diese Frage zu beurteilen, ziehe ich die Kriterien Effizienz und Legitimität heran. ", "Effizienz meint hier, ob … ", "Legitimität meint hier, ob … "] },
+  { key: "pro", titel: "Argumente dafür", hilfe: "Effizienz und Legitimität – mit Fachbegriffen und Bezug zur Lage",
+    chips: ["Für die Forderung spricht zunächst, dass ", "Aus Sicht der nachfrageorientierten Wirtschaftspolitik ", "Hinzu kommt, dass ", "Unter dem Gesichtspunkt der Legitimität lässt sich anführen, dass "] },
+  { key: "con", titel: "Argumente dagegen", hilfe: "Gegenposition ernst nehmen – ebenfalls zu beiden Kriterien",
+    chips: ["Dagegen lässt sich einwenden, dass ", "Aus angebotsorientierter Sicht ", "Problematisch ist außerdem, dass ", "Fraglich ist zudem, ob "] },
+  { key: "abw", titel: "Abwägung", hilfe: "Gewichten: Was wiegt schwerer – und warum gerade jetzt?",
+    chips: ["Schwerer wiegt für mich ", ", weil ", "Zwar …, doch ", "Entscheidend ist in der Lage 2026, dass "] },
+  { key: "fazit", titel: "Gesamturteil", hilfe: "Eindeutig Stellung nehmen, ggf. mit Bedingungen",
+    chips: ["Insgesamt komme ich zu dem Ergebnis, dass ", "Ich befürworte die Forderung daher, sofern ", "Ich lehne die Forderung daher ab, weil "] },
+];
+const GEWICHT = ["–", "schwach", "mittel", "stark"];
+const FACHBEGRIFFE = ["Multiplikator", "Crowding", "Time-Lag", "Schuldenbremse", "Inflation", "Konjunktur", "Nachfrage", "Angebot", "antizyklisch", "Deficit", "Generation", "Staatsverschuldung", "Zins", "Effizienz", "Legitimität", "Sozialstaat", "Produktionspotenzial", "Subvention"];
+const MANUELL = [
+  "nennt in der Einleitung die Streitfrage und die Kriterien.",
+  "bringt Argumente dafür und dagegen – zu beiden Kriterien.",
+  "bezieht die Sicht beider Konzeptionen ein (nachfrage- und angebotsorientiert).",
+  "verwendet Fachbegriffe korrekt.",
+  "berücksichtigt die Lage 2026 (Inflation, Arbeitslosigkeit, Angebots- und Nachfrageprobleme).",
+  "gewichtet die Argumente ausdrücklich („schwerer wiegt …, weil …“).",
+  "endet mit einem eindeutigen Gesamturteil, das aus der Abwägung folgt.",
+];
+
+// Welche Streitfragen sind freigeschaltet? Nach der Klausur "A" wieder ergänzen: ["A", "B"]
+const AKTIV = ["B"];
+
+// ------------------------------------------------------------------ Analysewerkstatt: Inhalte
+const KTEXT = ["Die Bundesregierung hat einen neuen Lieblingssatz: „Wir müssen jetzt den Gürtel enger schnallen.“", "Das klingt vernünftig, nach solider Haushaltsführung und nach der sprichwörtlichen schwäbischen", "Hausfrau. Doch was für einen Privathaushalt richtig ist, kann für eine ganze Volkswirtschaft fatal", "sein.", "Schauen wir auf die Lage: Die Arbeitslosenquote liegt bei 6,4 Prozent, die Menschen halten ihr", "Geld zusammen, und die Unternehmen verschieben Investitionen, weil ihre Auftragsbücher dünner", "werden. Wenn nun auch noch der Staat spart, fällt der letzte große Käufer aus. Wer soll dann die", "Bagger bestellen, die Schulen sanieren, die Züge kaufen? Weniger Aufträge bedeuten weniger Jobs,", "weniger Jobs bedeuten weniger Einkommen – und am Ende sinken auch die Steuereinnahmen. So", "spart sich der Staat in ein noch größeres Loch.", "Dabei liegt die Lösung auf der Hand. Jeder Euro, den der Staat in Schienen, Brücken und", "Stromnetze steckt, wird zum Lohn für Bauarbeiterinnen und Ingenieure, die ihn wiederum beim", "Bäcker, im Autohaus und im Reisebüro ausgeben. Ökonomen nennen das den Multiplikatoreffekt.", "Er wirkt gerade dann am stärksten, wenn Maschinen stillstehen und Arbeitskräfte auf Aufträge", "warten – also jetzt.", "Die Kritiker warnen vor neuen Schulden. Doch ist ein Kredit für eine marode Schule wirklich eine", "Last für unsere Kinder? Er ist eher ein Erbe: Die Kinder erben nicht nur die Zinsen, sondern auch", "das sanierte Klassenzimmer. Und wer einwendet, staatliche Programme kämen immer zu spät,", "sollte die Planungsämter mit mehr Personal ausstatten, statt die Investitionen gleich ganz zu", "streichen.", "Natürlich darf der Staat im Aufschwung nicht weiter auf Pump leben; dann muss er sparen und", "seine Schulden tilgen. Aber mitten in der Flaute auf die Bremse zu treten, ist so, als würde man", "einem Ertrinkenden ein Sparbuch zuwerfen.", "Die Politik muss jetzt handeln: mit einem Investitionsprogramm für die Infrastruktur, einer", "Verlängerung des Kurzarbeitergeldes und gezielten Entlastungen für Haushalte mit kleinen", "Einkommen. Auf lange Sicht mögen sich die Märkte von selbst erholen. Doch die Menschen, die", "heute ihren Job verlieren, leben nicht auf lange Sicht."];
+const KABS = [1, 5, 11, 16, 21, 24];   // Absatzanfänge
+const FUNK = {
+  einstieg: "Einstieg und Gegenthese", diagnose: "Diagnose der Lage", begruendung: "Begründung der eigenen Lösung",
+  gegen: "Umgang mit Gegenargumenten", zugest: "Zugeständnis und Zuspitzung", forderung: "Forderungen und Appell",
+};
+const ABSAETZE = [
+  { z: "Z. 1–4", f: "einstieg", why: "Die Autorin zitiert ironisch den Spar-Satz der Regierung und setzt ihre Gegenthese: Was für einen Privathaushalt richtig ist, kann für eine Volkswirtschaft fatal sein." },
+  { z: "Z. 5–10", f: "diagnose", why: "Diagnose: Haushalte und Unternehmen halten sich zurück; spart auch der Staat, fällt der letzte große Käufer aus – Abwärtsspirale aus Aufträgen, Jobs, Einkommen und Steuereinnahmen." },
+  { z: "Z. 11–15", f: "begruendung", why: "Begründung der Lösung: Öffentliche Investitionen werden zu Einkommen, das wieder ausgegeben wird (Multiplikatoreffekt) – am stärksten bei Unterauslastung." },
+  { z: "Z. 16–20", f: "gegen", why: "Sie greift zwei Einwände auf und entkräftet sie: Schulden seien eher ein „Erbe“ als eine Last; gegen Time-Lags helfe mehr Personal in den Planungsämtern." },
+  { z: "Z. 21–23", f: "zugest", why: "Zugeständnis: Im Aufschwung muss der Staat sparen und tilgen (antizyklische Logik). Dann Zuspitzung durch den Vergleich mit dem Ertrinkenden." },
+  { z: "Z. 24–27", f: "forderung", why: "Konkrete Forderungen (Investitionsprogramm, Kurzarbeitergeld, Entlastung kleiner Einkommen) und pointierter Schluss mit Anspielung auf Keynes." },
+];
+const MITTELARTEN = ["Ironie", "Metapher", "rhetorische Frage", "Klimax / Kausalkette", "Alltagsbeispiel / Aufzählung", "Antithese", "Konzession (Zugeständnis)", "Vergleich", "Appell", "Anspielung / Zitat"];
+const MITTEL = [
+  { z: "Z. 1", q: "Die Bundesregierung hat einen neuen Lieblingssatz", m: "Ironie", f: "Die Autorin macht den Sparkurs der Regierung lächerlich und distanziert sich von der Gegenposition, noch bevor sie argumentiert." },
+  { z: "Z. 1", q: "den Gürtel enger schnallen", m: "Metapher", f: "Ein Bild aus dem Privathaushalt – die Autorin greift es auf, um es anschließend als falsche Übertragung auf die Volkswirtschaft zu entlarven." },
+  { z: "Z. 7 f.", q: "Wer soll dann die Bagger bestellen, die Schulen sanieren, die Züge kaufen?", m: "rhetorische Frage", f: "Die Leser sollen selbst folgern, dass ohne den Staat niemand mehr nachfragt; die Frage aktiviert und lenkt das Urteil." },
+  { z: "Z. 8 f.", q: "Weniger Aufträge bedeuten weniger Jobs, weniger Jobs bedeuten weniger Einkommen", m: "Klimax / Kausalkette", f: "Die verkettete Wiederholung macht die Abwärtsspirale greifbar und steigert die Dringlichkeit." },
+  { z: "Z. 12 f.", q: "beim Bäcker, im Autohaus und im Reisebüro", m: "Alltagsbeispiel / Aufzählung", f: "Der abstrakte Multiplikatoreffekt wird anschaulich und alltagsnah; die Leser können ihn sich vorstellen." },
+  { z: "Z. 17 f.", q: "Er ist eher ein Erbe: Die Kinder erben nicht nur die Zinsen, sondern auch das sanierte Klassenzimmer.", m: "Antithese", f: "Last gegen Erbe: Das Schuldenargument der Gegenseite wird umgedeutet und so entkräftet." },
+  { z: "Z. 21", q: "Natürlich darf der Staat im Aufschwung nicht weiter auf Pump leben", m: "Konzession (Zugeständnis)", f: "Die Autorin wirkt differenziert und glaubwürdig, beugt Kritik vor – und zeigt zugleich die antizyklische Logik." },
+  { z: "Z. 22 f.", q: "als würde man einem Ertrinkenden ein Sparbuch zuwerfen", m: "Vergleich", f: "Drastische Zuspitzung: Der Sparkurs erscheint absurd und gefährlich; der Vergleich emotionalisiert." },
+  { z: "Z. 24", q: "Die Politik muss jetzt handeln", m: "Appell", f: "Direkte Handlungsaufforderung an die Politik; macht die Intention des Kommentars deutlich." },
+  { z: "Z. 26 f.", q: "Doch die Menschen, die heute ihren Job verlieren, leben nicht auf lange Sicht.", m: "Anspielung / Zitat", f: "Anspielung auf Keynes („Auf lange Sicht sind wir alle tot“): pointierter Schluss, beruft sich auf eine Autorität und weist das Vertrauen auf die Selbstheilungskräfte des Marktes zurück." },
+];
+const SOL = {
+  ein: "In dem Kommentar „Wer jetzt spart, spart sich arm“ von Johanna Krüger geht es um die Frage, ob der Staat in der Konjunkturflaute 2026 sparen oder investieren soll. Anlass ist der Sparkurs der Bundesregierung („Wir müssen jetzt den Gürtel enger schnallen“, Z. 1).",
+  pos: "Krüger hält einen Sparkurs mitten in der Flaute für schädlich: Was für einen Privathaushalt richtig ist, sei für eine Volkswirtschaft fatal (Z. 3 f.). Der Staat solle jetzt kreditfinanziert investieren und Einkommen stützen (Titel; Z. 22 f., 24).",
+  zuo: "Die Position der Autorin lässt sich der nachfrageorientierten (keynesianischen) Wirtschaftspolitik zuordnen. Sie sieht die Ursache der Krise in einer zu geringen gesamtwirtschaftlichen Nachfrage: Haushalte halten ihr Geld zusammen, Unternehmen verschieben Investitionen, sodass eine Abwärtsspirale aus weniger Aufträgen, Jobs und Einkommen entsteht (Z. 5–10). Folgerichtig soll der Staat als Ersatznachfrager auftreten und kreditfinanziert investieren; dabei beruft sie sich ausdrücklich auf den Multiplikatoreffekt (Z. 11–15). Typisch keynesianisch ist auch die antizyklische Logik, nach der der Staat im Aufschwung sparen und tilgen soll (Z. 21 f.). Zugleich grenzt sie sich von der angebotsorientierten Position ab: Sie kritisiert den Sparkurs der Regierung und weist das Vertrauen auf die Selbstheilungskräfte des Marktes mit einer Anspielung auf Keynes zurück (Z. 24–27).",
+  int: "Die Autorin will die Leserschaft und vor allem die Bundesregierung vom Sparkurs abbringen und für ein kreditfinanziertes Investitionsprogramm gewinnen. Sie wirbt um Unterstützung für Beschäftigte und Haushalte mit kleinen Einkommen und will Handlungsdruck erzeugen („Die Politik muss jetzt handeln“, Z. 24).",
+};
+const ZUO_CHIPS = ["Die Position der Autorin lässt sich der … Wirtschaftspolitik zuordnen. ", "Sie sieht die Ursache der Krise in … (Z. …). ", "Folgerichtig fordert sie … ", "Typisch für diese Konzeption ist außerdem … (Z. …). ", "Zugleich grenzt sie sich von … ab, indem sie … "];
+const AMANUELL = [
+  "nennt in der Einleitung Autorin, Textsorte, Titel, Thema und Anlass.",
+  "gibt die Position knapp und mit Zeilenbeleg wieder.",
+  "stellt den Argumentationsgang in Schritten dar – mit Zeilenangaben und Verben wie „begründet“, „entkräftet“, „fordert“.",
+  "nennt sprachliche Mittel immer zusammen mit ihrer Funktion.",
+  "ordnet die Position über Grundannahmen zu – nicht über Schlagworte.",
+  "grenzt die Position von der Gegenkonzeption ab.",
+  "erschließt die Intention (Ziel und Adressaten).",
+];
+
+// ------------------------------------------------------------------ Zustand
+const KEY = "urteilswerkstatt-wipo-v1";
+function leer() { return { place: {}, own: [], checked: false, weights: {}, reasons: {}, krit: "", kritWhy: "", tend: "", bed: "", text: {}, manual: {} }; }
+function leerA() { return { af: {}, fun: {}, mit: {}, mfun: {}, konz: "", check3: false, check4: false, manual: {} }; }
+let S = { name: "", mode: "analyse", astep: 1, frage: "B", step: 1, data: { A: leer(), B: leer() }, an: leerA() };
+try { const raw = localStorage.getItem(KEY); if (raw) { const o = JSON.parse(raw); if (o && o.data) S = Object.assign(S, o); } } catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+if (!S.an) S.an = leerA();
+if (!S.mode) S.mode = "analyse";
+if (!S.astep) S.astep = 1;
+if (!AKTIV.includes(S.frage)) S.frage = AKTIV[0];
+const D = () => S.data[S.frage];
+const F = () => FRAGEN[S.frage];
+const $ = (id) => document.getElementById(id);
+const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function alleKarten() { return F().karten.concat(D().own); }
+let selected = null;
+
+// ------------------------------------------------------------------ Kopf, Navigation
+function renderHead() {
+  $("name").value = S.name;
+  $("frageWahl").innerHTML = AKTIV.length > 1 ? AKTIV.map(k => `<button data-frage="${k}" class="${S.frage === k ? "on" : ""}">${esc(FRAGEN[k].knopf)}</button>`).join("")
+    : `<span>${esc(FRAGEN[S.frage].knopf)}</span>`;
+  const steps = ["1 · Sortieren", "2 · Gewichten", "3 · Schreiben", "4 · Prüfen"];
+  $("steps").innerHTML = steps.map((s, i) => `<button data-go="${i + 1}" class="${S.step === i + 1 ? "on" : ""} ${stepDone(i + 1) ? "done" : ""}">${s}</button>`).join("");
+  $("frageBox").innerHTML = `<b>${esc(F().titel)}</b><p class="small" style="margin-bottom:0">${esc(F().lage)}</p>`;
+}
+function stepDone(n) {
+  const d = D();
+  if (n === 1) return alleKarten().every(c => d.place[c.id]) && d.checked;
+  if (n === 2) return !!d.krit && !!d.tend;
+  if (n === 3) return wordCount() >= 300;
+  return false;
+}
+function go(n) {
+  S.step = n; save();
+  [1, 2, 3, 4].forEach(i => $("s" + i).classList.toggle("hidden", i !== n));
+  S.mode = "urteil";
+  render(); window.scrollTo(0, 0);
+}
+
+// ------------------------------------------------------------------ Schritt 1
+function cardHtml(c, inField) {
+  const d = D(), placed = d.place[c.id];
+  let cls = "card", fb = "";
+  if (inField && d.checked && c.f) {
+    const ok = placed === c.f;
+    cls += ok ? " right" : " wrong";
+    fb = ok ? `<div class="fb ok">Passt. ${esc(KONZ[c.k] ? "(" + KONZ[c.k] + ")" : "")}</div>`
+            : `<div class="fb no">Fachliche Einordnung: <b>${FELDER[c.f].kurz}</b>. ${esc(WHY[c.f])} ${esc(KONZ[c.k] ? "(" + KONZ[c.k] + ")" : "")}</div>`;
+  }
+  if (inField && d.checked && !c.f) fb = `<div class="fb">Eigenes Argument</div>`;
+  const chooser = selected === c.id ? `<div class="chooser">${Object.keys(FELDER).map(f => `<button data-put="${c.id}" data-f="${f}">${FELDER[f].kurz}</button>`).join("")}${inField ? `<button data-put="${c.id}" data-f="">zurück in den Stapel</button>` : ""}${c.own ? `<button data-del="${c.id}">löschen</button>` : ""}</div>` : "";
+  return `<div class="${cls}${selected === c.id ? " sel" : ""}" data-card="${c.id}">${esc(c.t)}${fb}${chooser}</div>`;
+}
+function renderS1() {
+  const d = D(), cards = alleKarten();
+  const pool = cards.filter(c => !d.place[c.id]);
+  $("pool").innerHTML = pool.length ? pool.map(c => cardHtml(c, false)).join("") : `<p class="small muted">Alle Argumente sind zugeordnet.</p>`;
+  $("fields").innerHTML = Object.keys(FELDER).map(f => {
+    const [seite, krit] = FELDER[f].kurz.split(" · ");
+    return `<div class="field"><h4>${seite} <span>· ${krit}</span></h4>${cards.filter(c => d.place[c.id] === f).map(c => cardHtml(c, true)).join("")}</div>`;
+  }).join("");
+  const offen = pool.length;
+  $("checkBtn").disabled = offen > 0;
+  if (offen > 0) $("checkInfo").textContent = `Noch ${offen} Argument${offen === 1 ? "" : "e"} zuordnen.`;
+  else if (d.checked) {
+    const fest = F().karten, ok = fest.filter(c => d.place[c.id] === c.f).length;
+    $("checkInfo").textContent = `${ok} von ${fest.length} wie die fachliche Einordnung.`;
+  } else $("checkInfo").textContent = "";
+}
+
+// ------------------------------------------------------------------ Schritt 2
+function renderS2() {
+  const d = D(), cards = alleKarten();
+  $("weights").innerHTML = Object.keys(FELDER).map(f => {
+    const list = cards.filter(c => d.place[c.id] === f);
+    return `<h3>${FELDER[f].kurz}</h3>` + (list.length ? list.map(c => {
+      const w = d.weights[c.id] || 0;
+      return `<div class="wcard"><div>${esc(c.t)}</div>
+        <div class="seg">${GEWICHT.map((g, i) => `<button data-w="${c.id}" data-v="${i}" class="${w === i ? "on" : ""}">${g}</button>`).join("")}</div>
+        ${w === 3 ? `<input type="text" data-reason="${c.id}" placeholder="Warum wiegt das gerade 2026 schwer?" value="${esc(d.reasons[c.id] || "")}">` : ""}</div>`;
+    }).join("") : `<p class="small muted">Kein Argument in diesem Feld.</p>`);
+  }).join("");
+  $("kritWahl").innerHTML = [["E", "Effizienz"], ["L", "Legitimität"], ["G", "beide gleich – es kommt auf … an"]]
+    .map(([v, t]) => `<label class="radio"><input type="radio" name="krit" value="${v}" ${d.krit === v ? "checked" : ""}> ${t}</label>`).join("");
+  $("kritWhy").value = d.kritWhy;
+  $("tendWahl").innerHTML = [["ja", "eher dafür"], ["nein", "eher dagegen"], ["bed", "Ja, unter Bedingungen"]]
+    .map(([v, t]) => `<label class="radio"><input type="radio" name="tend" value="${v}" ${d.tend === v ? "checked" : ""}> ${t}</label>`).join("");
+  $("bedingung").value = d.bed;
+}
+
+// ------------------------------------------------------------------ Schritt 3
+function starke(side) {
+  const d = D();
+  return alleKarten().filter(c => (d.place[c.id] || "")[0] === side && (d.weights[c.id] || 0) >= 2)
+    .sort((a, b) => (d.weights[b.id] || 0) - (d.weights[a.id] || 0));
+}
+function renderS3() {
+  const d = D();
+  const li = (c) => `<li>${esc(c.t)} <i>(${GEWICHT[d.weights[c.id]]}, ${FELDER[d.place[c.id]].kurz.split(" · ")[1]})</i>${d.reasons[c.id] ? ` – ${esc(d.reasons[c.id])}` : ""}</li>`;
+  const pro = starke("p"), con = starke("c");
+  const kt = { E: "Effizienz", L: "Legitimität", G: "beide gleich" }[d.krit] || "noch nicht gewählt";
+  const tt = { ja: "eher dafür", nein: "eher dagegen", bed: "Ja, unter Bedingungen" }[d.tend] || "noch nicht gewählt";
+  $("cheat").innerHTML = `<b>Dein Spickzettel aus Schritt 2</b>
+    <div><b>Starke und mittlere Argumente dafür:</b>${pro.length ? `<ul>${pro.map(li).join("")}</ul>` : " <i>keine – zurück zu Schritt 2?</i>"}</div>
+    <div><b>Starke und mittlere Argumente dagegen:</b>${con.length ? `<ul>${con.map(li).join("")}</ul>` : " <i>keine – zurück zu Schritt 2?</i>"}</div>
+    <div><b>Schwerer wiegt:</b> ${esc(kt)}${d.kritWhy ? ` – ${esc(d.kritWhy)}` : ""}</div>
+    <div><b>Tendenz:</b> ${esc(tt)}${d.tend === "bed" && d.bed ? ` – ${esc(d.bed)}` : ""}</div>`;
+  if (!$("writer").dataset.built || $("writer").dataset.frage !== S.frage) {
+    $("writer").innerHTML = ABSCHNITTE.map(a => `<h3>${a.titel} <span class="small muted">– ${a.hilfe}</span></h3>
+      <div class="chips">${a.chips.map((c, i) => `<button data-chip="${a.key}" data-i="${i}">${esc(c.trim())} …</button>`).join("")}</div>
+      <textarea id="t_${a.key}" data-text="${a.key}"></textarea>`).join("");
+    $("writer").dataset.built = "1"; $("writer").dataset.frage = S.frage;
+  }
+  ABSCHNITTE.forEach(a => { const el = $("t_" + a.key); if (document.activeElement !== el) el.value = d.text[a.key] || ""; });
+  updateWc();
+}
+function chipText(a, i) {
+  let t = ABSCHNITTE.find(x => x.key === a).chips[i];
+  if (a === "ein" && i === 0) t = "Die Frage, " + F().kurzfrage + ", ist umstritten. ";
+  return t;
+}
+function insertAtCursor(el, txt) {
+  const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? el.value.length;
+  const before = el.value.slice(0, s), sep = before && !/\s$/.test(before) ? " " : "";
+  el.value = before + sep + txt + el.value.slice(e);
+  const pos = (before + sep + txt).length; el.focus(); el.setSelectionRange(pos, pos);
+  if (el.dataset.af) { A().af[el.dataset.af] = el.value; save(); renderAHead(); return; }
+  D().text[el.dataset.text] = el.value; save(); updateWc();
+}
+function fullText() { return ABSCHNITTE.map(a => (D().text[a.key] || "").trim()).filter(Boolean); }
+function wordCount() { return fullText().join(" ").split(/\s+/).filter(Boolean).length; }
+function updateWc() { const n = wordCount(); $("wc").textContent = `${n} Wörter ${n < 300 ? "– noch etwas zu kurz für ein ausgewachsenes Urteil" : n > 600 ? "– eher lang; prüfe, ob du dich wiederholst" : "– passende Länge"}`; }
+
+// ------------------------------------------------------------------ Schritt 4
+function renderS4() {
+  const d = D(), all = fullText().join(" "), low = all.toLowerCase();
+  const wc = wordCount();
+  const words = (k) => (d.text[k] || "").split(/\s+/).filter(Boolean).length;
+  const fach = FACHBEGRIFFE.filter(f => low.includes(f.toLowerCase()));
+  const checks = [
+    [wc >= 300, `Länge: ${wc} Wörter (Ziel etwa 350–500).`],
+    [/effizien/i.test(all) && /legitim/i.test(all), "Beide Kriterien (Effizienz und Legitimität) werden genannt."],
+    [words("pro") >= 40 && words("con") >= 40, "Beide Seiten sind ausgeführt (je mindestens etwa 40 Wörter)."],
+    [/(schwerer|stärker|überwieg|gewichtig|entscheidend|ausschlaggebend|wichtiger)/i.test(d.text.abw || ""), "Die Abwägung enthält eine Gewichtung („schwerer wiegt …“, „entscheidend ist …“)."],
+    [/(weil|da |denn|deshalb|daher)/i.test(d.text.abw || ""), "Die Gewichtung wird begründet (weil, da, denn …)."],
+    [words("fazit") >= 15, "Es gibt ein ausformuliertes Gesamturteil."],
+    [/(2026|inflation|arbeitslos)/i.test(all), "Die aktuelle Lage wird einbezogen."],
+    [fach.length >= 4, `Fachbegriffe: ${fach.length ? fach.join(", ") : "noch keine"}${fach.length < 4 ? " – mindestens vier wären gut" : ""}.`],
+  ];
+  $("auto").innerHTML = checks.map(([ok, t]) => `<div class="check"><span class="sym ${ok ? "ok" : "no"}">${ok ? "✓" : "!"}</span><span>${esc(t)}</span></div>`).join("");
+  $("manual").innerHTML = MANUELL.map((t, i) => `<label class="check"><input type="checkbox" data-man="${i}" ${d.manual[i] ? "checked" : ""}> <span>${esc(t)}</span></label>`).join("");
+}
+function buildPrint() {
+  const d = D(), now = new Date().toLocaleDateString("de-DE");
+  const rows = alleKarten().filter(c => d.place[c.id]).sort((a, b) => Object.keys(FELDER).indexOf(d.place[a.id]) - Object.keys(FELDER).indexOf(d.place[b.id]))
+    .map(c => `<tr><td>${esc(FELDER[d.place[c.id]].kurz)}</td><td>${esc(c.t)}${d.reasons[c.id] ? `<br><i>${esc(d.reasons[c.id])}</i>` : ""}</td><td>${GEWICHT[d.weights[c.id] || 0]}</td></tr>`).join("");
+  $("printout").innerHTML = `<h1>Urteil: ${esc(F().titel)}</h1>
+    <p class="meta">${esc(S.name || "Name: ________________")} · ${now} · Urteilswerkstatt Wirtschaftspolitik</p>
+    ${ABSCHNITTE.map(a => (d.text[a.key] || "").trim() ? `<h2>${a.titel}</h2>${(d.text[a.key] || "").trim().split(/\n+/).map(p => `<p>${esc(p)}</p>`).join("")}` : "").join("")}
+    <h2>Anhang: mein Abwägungsraster</h2>
+    <table><tr><th>Feld</th><th>Argument</th><th>Gewicht</th></tr>${rows}</table>`;
+}
+function copyText() {
+  const txt = `${S.name ? S.name + "\n" : ""}${F().titel}\n\n` + ABSCHNITTE.map(a => (D().text[a.key] || "").trim()).filter(Boolean).join("\n\n");
+  const done = () => { $("copyInfo").textContent = "Kopiert."; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+  function fallback() { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { $("copyInfo").textContent = "Kopieren nicht möglich – bitte markieren und kopieren."; } ta.remove(); }
+}
+
+// ------------------------------------------------------------------ Analysewerkstatt
+const A = () => S.an;
+function renderModes() {
+  $("modes").innerHTML = [["analyse", "Analysewerkstatt"], ["urteil", "Urteilswerkstatt"]]
+    .map(([m, t]) => `<button data-mode="${m}" class="${S.mode === m ? "on" : ""}">${t}</button>`).join("");
+  $("analyseWrap").classList.toggle("hidden", S.mode !== "analyse");
+  $("urteilWrap").classList.toggle("hidden", S.mode !== "urteil");
+  if (document.activeElement !== $("name")) $("name").value = S.name;
+}
+function renderKText() {
+  if ($("ktext").dataset.done) return;
+  $("ktext").innerHTML = KTEXT.map((t, i) => `<div class="kline${KABS.includes(i + 1) && i ? " abs" : ""}"><span class="no">${(i + 1) % 5 === 0 ? i + 1 : ""}</span><span>${esc(t)}</span></div>`).join("");
+  $("ktext").dataset.done = "1";
+}
+function aStepDone(n) {
+  const a = A(), f = a.af;
+  if (n === 1) return !!(f.ein || "").trim();
+  if (n === 2) return !!(f.pos || "").trim();
+  if (n === 3) return a.check3;
+  if (n === 4) return a.check4;
+  if (n === 5) return !!(f.zuo || "").trim() && !!a.konz;
+  return false;
+}
+function renderAHead() {
+  const st = ["1 · Einleitung", "2 · Position", "3 · Gedankengang", "4 · Sprache", "5 · Zuordnung", "6 · Check"];
+  $("asteps").innerHTML = st.map((s, i) => `<button data-ago="${i + 1}" class="${S.astep === i + 1 ? "on" : ""} ${aStepDone(i + 1) ? "done" : ""}">${s}</button>`).join("");
+}
+function fillFields() {
+  document.querySelectorAll("[data-af]").forEach(el => { if (document.activeElement !== el) el.value = A().af[el.dataset.af] || ""; });
+}
+function einPreview() {
+  const f = A().af;
+  const ts = f.textsorte || "…", au = f.autorin || "…", th = f.thema || "…", an = f.anlass || "…";
+  return `In dem ${ts} „Wer jetzt spart, spart sich arm“ von ${au} geht es um ${th}. Anlass ist ${an}.`;
+}
+function renderA1() { $("einPreview").innerHTML = `<b>Vorschlag:</b> ${esc(einPreview())}`; $("sol1").innerHTML = `<p>${esc(SOL.ein)}</p>`; }
+function renderA2() { $("sol2").innerHTML = `<p>${esc(SOL.pos)}</p>`; }
+function renderA3() {
+  const a = A();
+  $("absaetze").innerHTML = ABSAETZE.map((x, i) => {
+    const v = a.fun[i] || "";
+    let fb = "";
+    if (a.check3) fb = v === x.f ? `<div class="fb ok">Passt. ${esc(x.why)}</div>` : `<div class="fb no">Fachliche Einordnung: <b>${esc(FUNK[x.f])}</b>. ${esc(x.why)}</div>`;
+    return `<div class="absrow"><b>Absatz ${i + 1}</b> <span class="muted">(${x.z})</span>
+      <div class="row" style="margin:4px 0"><select data-fun="${i}"><option value="">– Funktion wählen –</option>${Object.keys(FUNK).map(k => `<option value="${k}" ${v === k ? "selected" : ""}>${esc(FUNK[k])}</option>`).join("")}</select></div>
+      <input type="text" data-af="inh${i}" placeholder="Inhalt in Stichworten">${fb}</div>`;
+  }).join("");
+  const done = ABSAETZE.every((x, i) => a.fun[i]);
+  $("aCheck3").disabled = !done;
+  $("aInfo3").textContent = !done ? "Erst allen Absätzen eine Funktion geben." : a.check3 ? `${ABSAETZE.filter((x, i) => a.fun[i] === x.f).length} von 6 wie die fachliche Einordnung.` : "";
+  fillFields();
+}
+function renderA4() {
+  const a = A();
+  $("mittel").innerHTML = MITTEL.map((x, i) => {
+    const v = a.mit[i] || "";
+    let fb = "";
+    if (a.check4) fb = (v === x.m ? `<div class="fb ok">Richtig: ${esc(x.m)}.</div>` : `<div class="fb no">Gemeint ist: <b>${esc(x.m)}</b>.</div>`) + `<div class="fb">Mögliche Funktion: ${esc(x.f)}</div>`;
+    return `<div class="mrow"><div><span class="quote">„${esc(x.q)}“</span> <span class="muted small">(${x.z})</span></div>
+      <div class="row" style="margin:6px 0"><select data-mit="${i}"><option value="">– Mittel wählen –</option>${MITTELARTEN.map(m => `<option ${v === m ? "selected" : ""}>${esc(m)}</option>`).join("")}</select></div>
+      <input type="text" data-af="mf${i}" placeholder="Funktion: Damit will die Autorin …">${fb}</div>`;
+  }).join("");
+  const filled = MITTEL.filter((x, i) => a.mit[i]).length;
+  $("aCheck4").disabled = filled < MITTEL.length;
+  $("aInfo4").textContent = filled < MITTEL.length ? `Noch ${MITTEL.length - filled} Stellen bestimmen.` : a.check4 ? `${MITTEL.filter((x, i) => a.mit[i] === x.m).length} von ${MITTEL.length} richtig bestimmt. Vergleiche jetzt deine Funktionen.` : "";
+  fillFields();
+}
+function renderA5() {
+  const a = A();
+  $("konzWahl").innerHTML = [["N", "nachfrageorientiert (Keynes)"], ["A", "angebotsorientiert (Friedman)"], ["M", "Mischposition"]]
+    .map(([v, t]) => `<label class="radio"><input type="radio" name="konz" value="${v}" ${a.konz === v ? "checked" : ""}> ${t}</label>`).join("") +
+    (a.konz ? `<div class="fb ${a.konz === "N" ? "ok" : "no"}">${a.konz === "N" ? "Richtig – jetzt kommt es auf die Begründung an." : "Prüfe noch einmal: Wo sieht die Autorin die Ursache der Krise, und wer soll handeln?"}</div>` : "");
+  $("zuoChips").innerHTML = ZUO_CHIPS.map((c, i) => `<button data-achip="${i}">${esc(c.trim())}</button>`).join("");
+  $("sol5a").innerHTML = `<p>${esc(SOL.zuo)}</p>`;
+  $("sol5b").innerHTML = `<p>${esc(SOL.int)}</p>`;
+  fillFields();
+}
+function renderA6() {
+  $("aManual").innerHTML = AMANUELL.map((t, i) => `<label class="check"><input type="checkbox" data-aman="${i}" ${A().manual[i] ? "checked" : ""}> <span>${esc(t)}</span></label>`).join("");
+}
+function renderA() {
+  renderAHead(); renderKText();
+  [1, 2, 3, 4, 5, 6].forEach(i => $("a" + i).classList.toggle("hidden", i !== S.astep));
+  ({ 1: renderA1, 2: renderA2, 3: renderA3, 4: renderA4, 5: renderA5, 6: renderA6 })[S.astep]();
+  fillFields();
+}
+function goA(n) { S.astep = n; save(); renderA(); window.scrollTo(0, 0); }
+function analyseText() {
+  const a = A(), f = a.af;
+  const out = [`Analyse: „Wer jetzt spart, spart sich arm“ (Johanna Krüger)`, "", "Einleitung:", f.ein || "", "", "Position:", (f.pos || "") + (f.posZ ? ` (${f.posZ})` : ""), "", "Argumentationsgang:"];
+  ABSAETZE.forEach((x, i) => out.push(`- ${x.z}: ${a.fun[i] ? FUNK[a.fun[i]] : "–"}${f["inh" + i] ? " – " + f["inh" + i] : ""}`));
+  out.push("", "Sprachliche Mittel:");
+  MITTEL.forEach((x, i) => out.push(`- „${x.q}“ (${x.z}): ${a.mit[i] || "–"}${f["mf" + i] ? " – " + f["mf" + i] : ""}`));
+  out.push("", "Zuordnung:", f.zuo || "", "", "Intention:", f.int || "");
+  return out.join("\n");
+}
+function buildPrintA() {
+  const now = new Date().toLocaleDateString("de-DE");
+  $("printout").innerHTML = `<h1>Analyse: „Wer jetzt spart, spart sich arm“</h1><p class="meta">${esc(S.name || "Name: ________________")} · ${now} · Analysewerkstatt Wirtschaftspolitik</p>` +
+    analyseText().split("\n").slice(2).map(l => l.endsWith(":") && !l.startsWith("-") ? `<h2>${esc(l.slice(0, -1))}</h2>` : l ? `<p>${esc(l)}</p>` : "").join("");
+}
+
+// ------------------------------------------------------------------ Ereignisse
+function render() {
+  renderModes();
+  if (S.mode === "analyse") { renderA(); return; }
+  renderHead(); if (S.step === 1) renderS1(); if (S.step === 2) renderS2(); if (S.step === 3) renderS3(); if (S.step === 4) renderS4();
+}
+document.addEventListener("click", (ev) => {
+  const t = ev.target.closest("button, .card, input[type=radio], input[type=checkbox]"); if (!t) return;
+  const d = D();
+  if (t.dataset.mode) { S.mode = t.dataset.mode; save(); if (S.mode === "urteil") go(S.step || 1); else render(); window.scrollTo(0, 0); return; }
+  if (t.dataset.ago) { goA(+t.dataset.ago); return; }
+  if (t.dataset.achip !== undefined) { insertAtCursor($("a_zuo"), ZUO_CHIPS[+t.dataset.achip]); return; }
+  if (t.name === "konz") { A().konz = t.value; save(); renderA5(); renderAHead(); return; }
+  if (t.dataset.aman !== undefined) { A().manual[t.dataset.aman] = t.checked; save(); return; }
+  if (t.id === "einTake") { A().af.ein = einPreview(); save(); fillFields(); renderAHead(); return; }
+  if (t.id === "aCheck3") { A().check3 = true; save(); renderA3(); renderAHead(); return; }
+  if (t.id === "aCheck4") { A().check4 = true; save(); renderA4(); renderAHead(); return; }
+  if (t.id === "aPrintBtn") { buildPrintA(); window.print(); return; }
+  if (t.id === "aCopyBtn") { copyPlain(analyseText(), "aCopyInfo"); return; }
+  if (t.id === "aResetBtn") { if (confirm("Wirklich die ganze Analyse löschen?")) { S.an = leerA(); save(); goA(1); } return; }
+  if (t.dataset.go) { go(+t.dataset.go); return; }
+  if (t.dataset.frage) { S.frage = t.dataset.frage; selected = null; save(); render(); return; }
+  if (t.dataset.put !== undefined) {
+    if (t.dataset.f) d.place[t.dataset.put] = t.dataset.f; else delete d.place[t.dataset.put];
+    selected = null; save(); renderS1(); renderHead(); return;
+  }
+  if (t.dataset.del) { d.own = d.own.filter(c => c.id !== t.dataset.del); delete d.place[t.dataset.del]; selected = null; save(); renderS1(); return; }
+  if (t.dataset.card) { selected = selected === t.dataset.card ? null : t.dataset.card; renderS1(); return; }
+  if (t.dataset.w) { d.weights[t.dataset.w] = +t.dataset.v; save(); renderS2(); renderHead(); return; }
+  if (t.dataset.chip) { insertAtCursor($("t_" + t.dataset.chip), chipText(t.dataset.chip, +t.dataset.i)); return; }
+  if (t.name === "krit") { d.krit = t.value; save(); renderHead(); return; }
+  if (t.name === "tend") { d.tend = t.value; save(); renderHead(); return; }
+  if (t.dataset.man !== undefined) { d.manual[t.dataset.man] = t.checked; save(); return; }
+});
+$("checkBtn").addEventListener("click", () => { D().checked = true; save(); renderS1(); renderHead(); });
+$("ownAdd").addEventListener("click", () => {
+  const v = $("ownText").value.trim(); if (!v) return;
+  const id = "own" + Date.now(); D().own.push({ id, t: v, f: "", k: "", own: true }); $("ownText").value = ""; selected = id; save(); renderS1();
+});
+document.addEventListener("input", (ev) => {
+  const t = ev.target, d = D();
+  if (t.dataset.af) { A().af[t.dataset.af] = t.value; save(); if (t.dataset.af === "ein" || t.dataset.af === "pos" || t.dataset.af === "zuo") renderAHead();
+    if (["autorin", "textsorte", "thema", "anlass"].includes(t.dataset.af)) $("einPreview").innerHTML = `<b>Vorschlag:</b> ${esc(einPreview())}`; return; }
+  if (t.id === "name") { S.name = t.value; save(); }
+  else if (t.dataset.reason) { d.reasons[t.dataset.reason] = t.value; save(); }
+  else if (t.id === "kritWhy") { d.kritWhy = t.value; save(); }
+  else if (t.id === "bedingung") { d.bed = t.value; save(); }
+  else if (t.dataset.text) { d.text[t.dataset.text] = t.value; save(); updateWc(); }
+});
+$("printBtn").addEventListener("click", () => { buildPrint(); window.print(); });
+window.addEventListener("beforeprint", () => { if (S.mode === "analyse") buildPrintA(); else buildPrint(); });
+document.addEventListener("change", (ev) => {
+  const t = ev.target;
+  if (t.dataset.fun !== undefined) { A().fun[t.dataset.fun] = t.value; save(); renderA3(); renderAHead(); }
+  else if (t.dataset.mit !== undefined) { A().mit[t.dataset.mit] = t.value; save(); renderA4(); renderAHead(); }
+  else if (t.dataset.af === "textsorte") { A().af.textsorte = t.value; save(); $("einPreview").innerHTML = `<b>Vorschlag:</b> ${esc(einPreview())}`; }
+});
+// Lösungen erst nach eigenem Versuch
+document.addEventListener("click", (ev) => {
+  const sum = ev.target.closest("details.sol > summary"); if (!sum) return;
+  const det = sum.parentElement, need = det.dataset.need;
+  if (!det.open && need && !(A().af[need] || "").trim()) {
+    ev.preventDefault();
+    let h = det.querySelector(".needhint"); if (!h) { h = document.createElement("div"); h.className = "needhint"; det.appendChild(h); }
+    h.textContent = "Erst selbst etwas schreiben – dann vergleichen.";
+  }
+}, true);
+function copyPlain(txt, infoId) {
+  const done = () => { $(infoId).textContent = "Kopiert."; };
+  const fallback = () => { const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) { $(infoId).textContent = "Kopieren nicht möglich."; } ta.remove(); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback); else fallback();
+}
+$("copyBtn").addEventListener("click", copyText);
+$("resetBtn").addEventListener("click", () => {
+  if (!confirm("Wirklich alle Eingaben zu dieser Streitfrage löschen?")) return;
+  S.data[S.frage] = leer(); $("writer").dataset.built = ""; save(); go(1);
+});
+if (S.mode === "urteil") go(S.step || 1); else render();
+</script>
+</body>
+</html>
