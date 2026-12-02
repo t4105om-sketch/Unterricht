@@ -20,7 +20,8 @@
   .status { font-size:20px; font-weight:700; }
   .status span { color:var(--grey); font-weight:400; }
   .uhr { margin-left:auto; font-size:18px; color:var(--grey); }
-  #feld { width:100%; border:1.5px solid var(--ink); display:block; touch-action:manipulation; background:#ccc; }
+  #feld { width:100%; max-width:calc((100vh - 70px) * 960 / 560); margin:0 auto; border:1.5px solid var(--ink); display:block; touch-action:manipulation; background:#ccc; }
+  .leiste.oben { scroll-margin-top:6px; }
   .hinweis { min-height:26px; font-size:18px; margin:8px 0 4px; }
   h2 { font-size:22px; margin:26px 0 8px; }
   table { border-collapse:collapse; width:100%; font-size:17px; }
@@ -49,7 +50,7 @@
     <p>Wechselt nach jeder Runde den Vogel. Spielt <b>alle acht Runden</b>. Das Spiel führt das Protokoll und zeichnet das Diagramm. Achtung: Unterwegs kann sich im Lebensraum etwas verändern.</p>
   </div>
 
-  <div class="leiste">
+  <div class="leiste oben" id="leiste">
     <button class="btn" id="start">Runde 1 starten</button>
     <div class="status" id="status">Bereit <span>– der Vogel schaut erst beim Start hin</span></div>
     <div class="uhr" id="uhr"></div>
@@ -98,7 +99,7 @@ const RINDE = {
 
 const cv = document.getElementById('feld'), ctx = cv.getContext('2d');
 const W = cv.width, H = cv.height, R = 12;
-let hintergrund=null, umwelt='hell', falter=[], runde=0, gefangen=0, aktiv=false, protokoll=[], t0=0, uhrTimer=null, daneben=0;
+let hintergrund=null, umwelt='hell', falter=[], runde=0, gefangen=0, aktiv=false, protokoll=[], t0=0, uhrTimer=null, endeTimer=null;
 
 const zufall=(a,b)=>a+Math.random()*(b-a);
 function gewWahl(g){ const s=g.reduce((a,b)=>a+b,0); let r=Math.random()*s; for(let i=0;i<g.length;i++){ r-=g[i]; if(r<0) return i; } return g.length-1; }
@@ -196,7 +197,10 @@ function diagramm(){
     let acc=0;
     for(let s=0;s<STUFEN;s++){ const v=p.z[s]; if(!v) continue;
       g.fillStyle=TON[s]; g.fillRect(x, y(acc+v), w, y(acc)-y(acc+v));
-      g.strokeStyle='#555'; g.strokeRect(x, y(acc+v), w, y(acc)-y(acc+v)); acc+=v; }
+      g.strokeStyle='#555'; g.strokeRect(x, y(acc+v), w, y(acc)-y(acc+v));
+      // Anzahl ins Segment schreiben (am Beamer sind benachbarte Farbtöne schwer zu unterscheiden)
+      if(v>=2){ g.fillStyle = s>=3 ? '#fff' : '#1A1A1A'; g.font='13px "Times New Roman", serif'; g.fillText(v, x+w/2, (y(acc)+y(acc+v))/2+5); }
+      acc+=v; }
   }
   // Legende
   g.textAlign='left'; g.font='15px "Times New Roman", serif'; let lx=L;
@@ -212,7 +216,7 @@ function uhrAus(){ clearInterval(uhrTimer); }
 
 function neuesSpiel(){
   RUNDEN=+document.getElementById('optRunden').value; WECHSEL=+document.getElementById('optWechsel').value; MUT=+document.getElementById('optMut').value;
-  runde=0; aktiv=false; umwelt='hell'; uhrAus(); document.getElementById('uhr').textContent='';
+  clearTimeout(endeTimer); runde=0; aktiv=false; umwelt='hell'; uhrAus(); document.getElementById('uhr').textContent='';
   const start=[]; for(let s=0;s<STUFEN;s++) for(let k=0;k<POP/STUFEN;k++) start.push(s);
   protokoll=[{name:'Start', umw:'hell', z:zaehle(start), liste:start}];
   kopf(); tabelle();
@@ -222,9 +226,11 @@ function neuesSpiel(){
 }
 
 function starteRunde(){
-  runde++; gefangen=0; daneben=0; aktiv=true;
+  runde++; gefangen=0; aktiv=true;
   umwelt=umweltIn(runde); maleRinde(umwelt);
   setzeFalter(mischen(protokoll[protokoll.length-1].liste.slice())); male(false);
+  // Spielfeld vollständig ins Bild holen (iPad quer: sonst ist der untere Teil abgeschnitten)
+  document.getElementById('leiste').scrollIntoView({behavior:'smooth', block:'start'});
   document.getElementById('start').disabled=true;
   status(`Runde ${runde}: 0 von ${FANG} gefangen`); document.getElementById('hw').textContent=''; uhrAn();
 }
@@ -243,7 +249,7 @@ function rundeEnde(){
   const gefTxt = gefr.map((v,i)=>v?`${v}× Stufe ${i+1}`:'').filter(Boolean).join(', ');
   document.getElementById('hw').innerHTML = `<b>Gefressen:</b> ${gefTxt}. Suchzeit ${zeit} s.` +
     (mut? ` <b>${mut} ${mut===1?'Nachkomme hat':'Nachkommen haben'}</b> durch Mutation einen neuen Farbton.` : '');
-  setTimeout(()=>{
+  endeTimer=setTimeout(()=>{
     const b=document.getElementById('start');
     if(runde<RUNDEN){
       const wechselJetzt = umweltIn(runde+1)!==umwelt;
@@ -252,6 +258,7 @@ function rundeEnde(){
       status(wechselJetzt?'Der Lebensraum verändert sich!':'Vogel wechseln!', '– dann die nächste Runde starten');
     } else {
       male(true,'Spiel beendet\nWertet Protokoll und Diagramm aus.');
+      b.textContent='Spiel beendet';
       status('Fertig!','– übertragt das Protokoll und wertet das Diagramm aus');
     }
   }, 1500);
@@ -259,21 +266,23 @@ function rundeEnde(){
 
 function tippen(ev){
   if(!aktiv) return;
-  const rc=cv.getBoundingClientRect(); const p = ev.touches? ev.touches[0] : ev;
+  const rc=cv.getBoundingClientRect(); const p = ev;
   const x=(p.clientX-rc.left)*W/rc.width, y=(p.clientY-rc.top)*H/rc.height;
   let best=null, bd=1e9;
   falter.forEach(f=>{ if(!f.lebt) return; const d=Math.hypot(f.x-x,f.y-y); if(d<bd){bd=d;best=f;} });
   if(best && bd<=R*1.6){ best.lebt=false; gefangen++; male(false);
     status(`Runde ${runde}: ${gefangen} von ${FANG} gefangen`);
     if(gefangen>=FANG) rundeEnde(); }
-  else { daneben++; }
   ev.preventDefault();
 }
-cv.addEventListener('touchstart', tippen, {passive:false});
-cv.addEventListener('mousedown', e=>{ if(!('ontouchstart' in window)) tippen(e); });
+// Pointer-Events: funktionieren mit Finger, Stift und Maus (auch an Touch-Laptops und Smartboards)
+cv.addEventListener('pointerdown', tippen);
 document.getElementById('start').onclick=starteRunde;
 document.getElementById('neu').onclick=()=>{ if(confirm('Neues Spiel starten? Protokoll und Diagramm werden geleert.')) neuesSpiel(); };
-['optRunden','optWechsel','optMut'].forEach(id=>document.getElementById(id).onchange=neuesSpiel);
+['optRunden','optWechsel','optMut'].forEach(id=>document.getElementById(id).onchange=()=>{
+  if(protokoll.length>1 && !confirm('Die Einstellung startet ein neues Spiel. Protokoll und Diagramm werden geleert. Fortfahren?')){
+    optRunden.value=String(RUNDEN); optWechsel.value=String(WECHSEL); optMut.value=String(MUT); return; }
+  neuesSpiel(); });
 neuesSpiel();
 </script>
 </body>
