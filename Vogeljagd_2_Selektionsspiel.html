@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Vogeljagd 2.0 – Wenn sich die Umwelt ändert</title>
+<style>
+  :root { --ink:#1A1A1A; --grey:#595959; --line:#A6A6A6; --paper:#FFFFFF; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Times New Roman", Times, Georgia, serif; color:var(--ink); background:var(--paper); }
+  .wrap { max-width:1000px; margin:0 auto; padding:18px 16px 40px; }
+  h1 { font-size:32px; margin:6px 0 2px; text-align:center; }
+  .unter { color:var(--grey); margin:0 0 16px; font-size:19px; text-align:center; }
+  .info { border:1px solid var(--ink); padding:12px 16px; margin:0 0 14px; font-size:18px; line-height:1.45; }
+  .info p { margin:0 0 6px; } .info p:last-child { margin:0; }
+  .leiste { display:flex; gap:14px; align-items:center; flex-wrap:wrap; margin:10px 0; }
+  .btn { font:inherit; font-size:19px; font-weight:700; background:var(--ink); color:#fff; border:0; padding:11px 22px; border-radius:4px; cursor:pointer; }
+  .btn.zweit { background:#fff; color:var(--ink); border:1.5px solid var(--ink); font-size:16px; padding:8px 14px; }
+  .btn:disabled { opacity:.3; cursor:default; }
+  .status { font-size:20px; font-weight:700; }
+  .status span { color:var(--grey); font-weight:400; }
+  .uhr { margin-left:auto; font-size:18px; color:var(--grey); }
+  #feld { width:100%; border:1.5px solid var(--ink); display:block; touch-action:manipulation; background:#ccc; }
+  .hinweis { min-height:26px; font-size:18px; margin:8px 0 4px; }
+  h2 { font-size:22px; margin:26px 0 8px; }
+  table { border-collapse:collapse; width:100%; font-size:17px; }
+  th, td { padding:6px 8px; text-align:center; border:0; }
+  thead th { border-top:1.5px solid var(--ink); border-bottom:1px solid var(--ink); font-weight:700; }
+  tbody tr:last-child td { border-bottom:1.5px solid var(--ink); }
+  td:first-child, th:first-child { text-align:left; }
+  td.umw { color:var(--grey); font-style:italic; text-align:left; }
+  .muster { display:inline-block; width:22px; height:14px; border:1px solid #777; vertical-align:middle; margin-right:4px; }
+  #diagramm { width:100%; display:block; margin-top:6px; }
+  .klein { font-size:15px; color:var(--grey); }
+  details { margin-top:28px; font-size:16px; color:var(--grey); }
+  details summary { cursor:pointer; }
+  details label { display:inline-block; margin:8px 18px 0 0; color:var(--ink); }
+  details select { font:inherit; font-size:16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Vogeljagd 2.0</h1>
+  <p class="unter">Ein Selektionsspiel: Was passiert, wenn sich der Lebensraum verändert?</p>
+
+  <div class="info">
+    <p>Auf der Baumrinde leben <b>24 Falter</b> in <b>sechs Farbtönen</b> – von sehr hell (Stufe 1) bis sehr dunkel (Stufe 6). Am Anfang gibt es von jedem Farbton 4 Falter.</p>
+    <p>Eine oder einer von euch ist der <b>Vogel</b> und tippt so schnell wie möglich <b>12 Falter</b> an. Jeder überlebende Falter bekommt einen Nachkommen – meist mit demselben Farbton, manchmal durch eine <b>Mutation</b> mit einem zufälligen anderen Farbton.</p>
+    <p>Wechselt nach jeder Runde den Vogel. Spielt <b>alle acht Runden</b>. Das Spiel führt das Protokoll und zeichnet das Diagramm. Achtung: Unterwegs kann sich im Lebensraum etwas verändern.</p>
+  </div>
+
+  <div class="leiste">
+    <button class="btn" id="start">Runde 1 starten</button>
+    <div class="status" id="status">Bereit <span>– der Vogel schaut erst beim Start hin</span></div>
+    <div class="uhr" id="uhr"></div>
+  </div>
+  <canvas id="feld" width="960" height="560" aria-label="Baumrinde mit Faltern"></canvas>
+  <div class="hinweis" id="hw"></div>
+
+  <h2>Protokoll</h2>
+  <table>
+    <thead><tr id="kopf"></tr></thead>
+    <tbody id="tab"></tbody>
+  </table>
+  <p class="klein">Mittlerer Farbton: 1 = alle Falter sehr hell, 6 = alle Falter sehr dunkel.</p>
+
+  <h2>Diagramm: Anzahl der Falter je Farbton</h2>
+  <canvas id="diagramm" width="960" height="380" aria-label="Säulendiagramm der Farbtöne je Generation"></canvas>
+
+  <div class="leiste" style="margin-top:18px">
+    <button class="btn zweit" id="neu">Neues Spiel</button>
+    <span class="klein">Ein Tipp = ein Falter. Wer daneben tippt, verliert Zeit.</span>
+  </div>
+
+  <details>
+    <summary>Einstellungen für die Lehrkraft</summary>
+    <label>Runden
+      <select id="optRunden"><option>8</option><option>6</option><option>10</option></select></label>
+    <label>Umwelt wird dunkel nach Runde
+      <select id="optWechsel"><option value="3">3</option><option value="4">4</option><option value="0">nie</option></select></label>
+    <label>Mutationen
+      <select id="optMut"><option value="0.15">an (etwa jeder 7. Nachkomme)</option><option value="0.3">häufig (etwa jeder 3.)</option><option value="0">aus</option></select></label>
+    <p>Eine Änderung startet ein neues Spiel. Idee für schnelle Gruppen: ein zweites Spiel ohne Mutationen und die Diagramme vergleichen.</p>
+  </details>
+</div>
+
+<script>
+// ---------- Einstellungen ----------
+let RUNDEN = 8, WECHSEL = 3, MUT = 0.15;
+const POP = 24, FANG = 12, STUFEN = 6;
+// Farbtöne der Falter: Stufe 1 (sehr hell) bis Stufe 6 (sehr dunkel)
+const TON = ['#ece7dc','#d2cabb','#aea595','#827a6d','#57524b','#2f2c29'];
+// Rinde: hell (Flechten) bzw. dunkel (Ruß). Gewichte = wie häufig ein Farbton im Muster vorkommt
+const RINDE = {
+  hell:   {grund:'#d9d3c6', gew:[30,30,16,6,2,0], name:'helle Rinde'},
+  dunkel: {grund:'#3f3b36', gew:[0,2,6,16,30,30], name:'dunkle, verrußte Rinde'}
+};
+
+const cv = document.getElementById('feld'), ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height, R = 12;
+let hintergrund=null, umwelt='hell', falter=[], runde=0, gefangen=0, aktiv=false, protokoll=[], t0=0, uhrTimer=null, daneben=0;
+
+const zufall=(a,b)=>a+Math.random()*(b-a);
+function gewWahl(g){ const s=g.reduce((a,b)=>a+b,0); let r=Math.random()*s; for(let i=0;i<g.length;i++){ r-=g[i]; if(r<0) return i; } return g.length-1; }
+function mischen(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function umweltIn(r){ return (WECHSEL>0 && r>WECHSEL) ? 'dunkel' : 'hell'; }
+
+function maleRinde(art){
+  const c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); const rd=RINDE[art];
+  g.fillStyle=rd.grund; g.fillRect(0,0,W,H);
+  // Längsrisse der Rinde
+  for(let i=0;i<260;i++){ g.fillStyle=TON[gewWahl(rd.gew)]; g.globalAlpha=zufall(.35,.8);
+    g.beginPath(); g.ellipse(zufall(0,W),zufall(0,H),zufall(2,5),zufall(14,40),zufall(-.15,.15),0,6.29); g.fill(); }
+  // Flecken (Flechten bzw. Ruß)
+  for(let i=0;i<3400;i++){ g.fillStyle=TON[gewWahl(rd.gew)]; g.globalAlpha=zufall(.55,1);
+    g.beginPath(); g.ellipse(zufall(0,W),zufall(0,H),zufall(3,11),zufall(3,9),zufall(0,3.14),0,6.29); g.fill(); }
+  g.globalAlpha=1; hintergrund=c;
+}
+
+function setzeFalter(stufen){
+  falter=[];
+  stufen.forEach(s=>{
+    let x,y,ok,t=0;
+    do { x=zufall(R+8,W-R-8); y=zufall(R+8,H-R-8); ok=falter.every(o=>Math.hypot(o.x-x,o.y-y)>3*R); t++; } while(!ok && t<300);
+    // Flecken auf den Flügeln aus dem Nachbarton
+    const nb = Math.min(STUFEN-1, Math.max(0, s + (Math.random()<.5?-1:1)));
+    const punkte=[]; for(let k=0;k<5;k++) punkte.push([zufall(-R,R), zufall(-R*.5,R*.4), zufall(1.2,2.6)]);
+    falter.push({x,y,s,nb,punkte,rot:zufall(-.5,.5),lebt:true});
+  });
+}
+
+function maleFalter(f){
+  ctx.save(); ctx.translate(f.x,f.y); ctx.rotate(f.rot);
+  ctx.fillStyle=TON[f.s];
+  ctx.beginPath(); // Vorder- und Hinterflügel, Schmetterlingsumriss
+  ctx.moveTo(0,-R*.35); ctx.quadraticCurveTo(-R*.9,-R*.85,-R*1.45,-R*.2); ctx.quadraticCurveTo(-R*.8,R*.55,0,R*.35);
+  ctx.quadraticCurveTo(R*.8,R*.55,R*1.45,-R*.2); ctx.quadraticCurveTo(R*.9,-R*.85,0,-R*.35); ctx.closePath(); ctx.fill();
+  ctx.fillStyle=TON[f.nb];
+  f.punkte.forEach(p=>{ ctx.beginPath(); ctx.arc(p[0],p[1],p[2],0,6.29); ctx.fill(); });
+  ctx.fillStyle=TON[Math.min(STUFEN-1,f.s+1)];
+  ctx.beginPath(); ctx.ellipse(0,0,R*.16,R*.5,0,0,6.29); ctx.fill();
+  ctx.restore();
+}
+
+function male(verdeckt, text){
+  ctx.drawImage(hintergrund,0,0);
+  if(verdeckt){
+    ctx.fillStyle='rgba(20,20,20,.62)'; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#fff'; ctx.textAlign='center';
+    const zeilen = (text||'Vogel bereit? Dann auf Start tippen!').split('\n');
+    zeilen.forEach((z,i)=>{ ctx.font = (i===0?'bold 32px':'26px')+' "Times New Roman", Georgia, serif';
+      ctx.fillText(z, W/2, H/2 - (zeilen.length-1)*20 + i*44); });
+    return;
+  }
+  falter.filter(f=>f.lebt).forEach(maleFalter);
+}
+
+function zaehle(liste){ const z=Array(STUFEN).fill(0); liste.forEach(s=>z[s]++); return z; }
+function mittel(z){ const n=z.reduce((a,b)=>a+b,0); return n? z.reduce((a,c,i)=>a+c*(i+1),0)/n : 0; }
+
+function kopf(){
+  document.getElementById('kopf').innerHTML = '<th>Generation</th><th style="text-align:left">Lebensraum</th>' +
+    TON.map((t,i)=>`<th><span class="muster" style="background:${t}"></span>${i+1}</th>`).join('') + '<th>mittlerer Farbton</th>';
+}
+function tabelle(){
+  document.getElementById('tab').innerHTML = protokoll.map(p=>
+    `<tr><td>${p.name}</td><td class="umw">${p.umw}</td>${p.z.map(v=>`<td>${v}</td>`).join('')}<td>${mittel(p.z).toFixed(1).replace('.',',')}</td></tr>`).join('');
+  diagramm();
+}
+
+function diagramm(){
+  const d=document.getElementById('diagramm'), g=d.getContext('2d'), DW=d.width, DH=d.height;
+  g.clearRect(0,0,DW,DH); g.fillStyle='#fff'; g.fillRect(0,0,DW,DH);
+  const L=60, Rr=20, T=34, B=60, n=RUNDEN+1, bw=(DW-L-Rr)/n;
+  const y=v=>T+(DH-T-B)*(1-v/POP);
+  // Lebensraum-Bänder
+  if(WECHSEL>0 && WECHSEL<RUNDEN){ g.fillStyle='#e6e6e6'; g.fillRect(L+(WECHSEL+1)*bw, T, DW-Rr-(L+(WECHSEL+1)*bw), DH-T-B); }
+  if(WECHSEL>0 && WECHSEL<RUNDEN){ const xw=L+(WECHSEL+1)*bw;
+    g.fillStyle='#595959'; g.font='italic 16px "Times New Roman", serif'; g.textAlign='left';
+    g.fillText('Rinde dunkel →', xw+6, T-10); g.textAlign='right'; g.fillText('← Rinde hell', xw-6, T-10);
+    g.strokeStyle='#1A1A1A'; g.setLineDash([5,4]); g.beginPath(); g.moveTo(xw,T-4); g.lineTo(xw,DH-B); g.stroke(); g.setLineDash([]); }
+  // Achsen
+  g.strokeStyle='#1A1A1A'; g.lineWidth=1; g.fillStyle='#1A1A1A'; g.font='15px "Times New Roman", serif'; g.textAlign='right';
+  for(let v=0; v<=POP; v+=6){ g.beginPath(); g.moveTo(L-5,y(v)); g.lineTo(L,y(v)); g.stroke(); g.fillText(v, L-8, y(v)+5); }
+  g.beginPath(); g.moveTo(L,T); g.lineTo(L,DH-B); g.lineTo(DW-Rr,DH-B); g.stroke();
+  g.save(); g.translate(16,(T+DH-B)/2); g.rotate(-Math.PI/2); g.textAlign='center'; g.fillText('Anzahl Falter',0,0); g.restore();
+  // Säulen
+  g.textAlign='center';
+  for(let i=0;i<n;i++){
+    const x=L+i*bw+bw*.2, w=bw*.6;
+    g.fillStyle='#1A1A1A'; g.fillText(i===0?'Start':'nach R'+i, L+i*bw+bw/2, DH-B+22);
+    const p=protokoll[i]; if(!p) continue;
+    let acc=0;
+    for(let s=0;s<STUFEN;s++){ const v=p.z[s]; if(!v) continue;
+      g.fillStyle=TON[s]; g.fillRect(x, y(acc+v), w, y(acc)-y(acc+v));
+      g.strokeStyle='#555'; g.strokeRect(x, y(acc+v), w, y(acc)-y(acc+v)); acc+=v; }
+  }
+  // Legende
+  g.textAlign='left'; g.font='15px "Times New Roman", serif'; let lx=L;
+  g.fillStyle='#1A1A1A'; g.fillText('Farbton:', lx, DH-12); lx+=62;
+  TON.forEach((t,i)=>{ g.fillStyle=t; g.fillRect(lx,DH-25,18,14); g.strokeStyle='#555'; g.strokeRect(lx,DH-25,18,14);
+    g.fillStyle='#1A1A1A'; g.fillText(String(i+1)+(i===0?' sehr hell':i===5?' sehr dunkel':''), lx+23, DH-13); lx+= (i===0||i===5)?110:44; });
+}
+
+function status(t,s){ document.getElementById('status').innerHTML = t + (s?` <span>${s}</span>`:''); }
+function uhrAn(){ t0=performance.now(); clearInterval(uhrTimer);
+  uhrTimer=setInterval(()=>{ document.getElementById('uhr').textContent='Suchzeit: '+((performance.now()-t0)/1000).toFixed(1).replace('.',',')+' s'; },100); }
+function uhrAus(){ clearInterval(uhrTimer); }
+
+function neuesSpiel(){
+  RUNDEN=+document.getElementById('optRunden').value; WECHSEL=+document.getElementById('optWechsel').value; MUT=+document.getElementById('optMut').value;
+  runde=0; aktiv=false; umwelt='hell'; uhrAus(); document.getElementById('uhr').textContent='';
+  const start=[]; for(let s=0;s<STUFEN;s++) for(let k=0;k<POP/STUFEN;k++) start.push(s);
+  protokoll=[{name:'Start', umw:'hell', z:zaehle(start), liste:start}];
+  kopf(); tabelle();
+  const b=document.getElementById('start'); b.disabled=false; b.textContent='Runde 1 starten';
+  status('Bereit','– der Vogel schaut erst beim Start hin'); document.getElementById('hw').textContent='';
+  maleRinde('hell'); setzeFalter(mischen(start.slice())); male(true);
+}
+
+function starteRunde(){
+  runde++; gefangen=0; daneben=0; aktiv=true;
+  umwelt=umweltIn(runde); maleRinde(umwelt);
+  setzeFalter(mischen(protokoll[protokoll.length-1].liste.slice())); male(false);
+  document.getElementById('start').disabled=true;
+  status(`Runde ${runde}: 0 von ${FANG} gefangen`); document.getElementById('hw').textContent=''; uhrAn();
+}
+
+function rundeEnde(){
+  aktiv=false; uhrAus();
+  const zeit=((performance.now()-t0)/1000).toFixed(1).replace('.',',');
+  const ueber=falter.filter(f=>f.lebt).map(f=>f.s);
+  const gefr=zaehle(falter.filter(f=>!f.lebt).map(f=>f.s));
+  // Fortpflanzung: jeder Überlebende bekommt einen Nachkommen, gelegentlich mit Mutation
+  let mut=0; const kinder=ueber.map(s=>{ if(Math.random()<MUT){ mut++;
+      // Mutationen sind zufällig: irgendein anderer Farbton
+      let n; do { n=Math.floor(Math.random()*STUFEN); } while(n===s); return n; } return s; });
+  const neu=ueber.concat(kinder);
+  protokoll.push({name:`nach Runde ${runde}`, umw:umwelt, z:zaehle(neu), liste:neu}); tabelle();
+  const gefTxt = gefr.map((v,i)=>v?`${v}× Stufe ${i+1}`:'').filter(Boolean).join(', ');
+  document.getElementById('hw').innerHTML = `<b>Gefressen:</b> ${gefTxt}. Suchzeit ${zeit} s.` +
+    (mut? ` <b>${mut} ${mut===1?'Nachkomme hat':'Nachkommen haben'}</b> durch Mutation einen neuen Farbton.` : '');
+  setTimeout(()=>{
+    const b=document.getElementById('start');
+    if(runde<RUNDEN){
+      const wechselJetzt = umweltIn(runde+1)!==umwelt;
+      male(true, wechselJetzt ? 'Die Industrialisierung beginnt!\nRuß aus den Fabrikschornsteinen färbt die Rinde dunkel.\nVogel wechseln, dann weiter.' : 'Vogel wechseln!\nDann die nächste Runde starten.');
+      b.disabled=false; b.textContent=`Runde ${runde+1} starten`;
+      status(wechselJetzt?'Der Lebensraum verändert sich!':'Vogel wechseln!', '– dann die nächste Runde starten');
+    } else {
+      male(true,'Spiel beendet\nWertet Protokoll und Diagramm aus.');
+      status('Fertig!','– übertragt das Protokoll und wertet das Diagramm aus');
+    }
+  }, 1500);
+}
+
+function tippen(ev){
+  if(!aktiv) return;
+  const rc=cv.getBoundingClientRect(); const p = ev.touches? ev.touches[0] : ev;
+  const x=(p.clientX-rc.left)*W/rc.width, y=(p.clientY-rc.top)*H/rc.height;
+  let best=null, bd=1e9;
+  falter.forEach(f=>{ if(!f.lebt) return; const d=Math.hypot(f.x-x,f.y-y); if(d<bd){bd=d;best=f;} });
+  if(best && bd<=R*1.6){ best.lebt=false; gefangen++; male(false);
+    status(`Runde ${runde}: ${gefangen} von ${FANG} gefangen`);
+    if(gefangen>=FANG) rundeEnde(); }
+  else { daneben++; }
+  ev.preventDefault();
+}
+cv.addEventListener('touchstart', tippen, {passive:false});
+cv.addEventListener('mousedown', e=>{ if(!('ontouchstart' in window)) tippen(e); });
+document.getElementById('start').onclick=starteRunde;
+document.getElementById('neu').onclick=()=>{ if(confirm('Neues Spiel starten? Protokoll und Diagramm werden geleert.')) neuesSpiel(); };
+['optRunden','optWechsel','optMut'].forEach(id=>document.getElementById(id).onchange=neuesSpiel);
+neuesSpiel();
+</script>
+</body>
+</html>
