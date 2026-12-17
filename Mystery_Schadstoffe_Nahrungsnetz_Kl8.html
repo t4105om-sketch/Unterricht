@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mystery: Der tote Schweinswal von Borkum</title>
+<style>
+  :root { --ink:#1A1A1A; --grey:#595959; --light:#F2F2F2; --line:#BFBFBF; --ok:#2E6B3A; --no:#A12A2A; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Calibri, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:#FAFAF8; font-size:18px; line-height:1.5; -webkit-text-size-adjust:100%; }
+  .wrap { max-width:1000px; margin:0 auto; padding:18px 16px 60px; }
+  .kicker { font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--grey); font-weight:700; margin:0 0 4px; }
+  h1 { font-size:32px; margin:0 0 4px; line-height:1.15; }
+  .unter { color:var(--grey); margin:0 0 14px; font-size:18px; }
+  h2 { font-size:25px; margin:4px 0 12px; }
+  h3 { font-size:20px; margin:18px 0 6px; }
+  .info { background:var(--light); border-left:6px solid var(--ink); padding:12px 16px; margin:0 0 16px; }
+  .leitfrage { border:2px solid var(--ink); border-radius:6px; padding:12px 16px; margin:16px 0; background:#fff; font-size:20px; }
+  .leitfrage b.k, .hilfe b.k { font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--grey); display:block; margin-bottom:2px; }
+  .hilfe { border:1px dashed var(--grey); border-radius:6px; padding:10px 14px; margin:10px 0; font-size:17px; background:#fff; }
+  .merke { border:2px solid var(--ink); border-radius:6px; padding:12px 16px; margin:16px 0; background:#fff; }
+  nav.stat { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 22px; }
+  nav.stat button { font:inherit; font-size:16px; background:#fff; color:var(--ink); border:2px solid var(--ink); border-radius:6px; padding:8px 12px; cursor:pointer; }
+  nav.stat button.aktiv { background:var(--ink); color:#fff; }
+  nav.stat button .h { display:inline-block; width:1.1em; font-weight:700; }
+  section.st { display:none; }
+  section.st.aktiv { display:block; }
+  .aufg { margin:18px 0 10px; }
+  .aufg .nr { font-weight:700; margin-right:4px; }
+  .btn { font:inherit; font-size:18px; font-weight:700; background:var(--ink); color:#fff; border:0; padding:12px 22px; border-radius:6px; cursor:pointer; }
+  .btn.zweit { background:#fff; color:var(--ink); border:2px solid var(--ink); }
+  .btn:disabled { opacity:.35; cursor:default; }
+  .leiste { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:14px 0; }
+  .zaehler { color:var(--grey); font-size:16px; }
+  .rueck { min-height:28px; margin:8px 0; }
+  .rueck b.ok, .ok-t { color:var(--ok); }
+  .rueck b.no, .no-t { color:var(--no); }
+  .fotobox { background:var(--light); border-radius:6px; overflow:hidden; }
+  .fotobox img { display:block; width:100%; max-height:420px; object-fit:cover; }
+  .quelle { font-size:12px; color:var(--grey); font-style:italic; margin:3px 0 12px; }
+  .klassen, .wahl { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 16px; }
+  .klassen button { font:inherit; font-size:18px; background:#fff; color:var(--ink); border:2px solid var(--ink); border-radius:6px; padding:9px 18px; cursor:pointer; }
+  .klassen button.aktiv { background:var(--ink); color:#fff; }
+  input.name { font:inherit; font-size:18px; padding:10px 12px; border:2px solid var(--ink); border-radius:6px; width:100%; max-width:360px; }
+  #nameHinweis { color:var(--no); font-weight:700; min-height:24px; }
+
+  /* Mystery-Karten */
+  .karten { display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:12px; margin:12px 0; }
+  .karte { background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 14px 10px; display:flex; flex-direction:column; justify-content:space-between; }
+  .karte .txt { font-size:17px; margin-bottom:10px; }
+  .karte .knr { font-size:12px; letter-spacing:2px; color:var(--grey); font-weight:700; display:block; margin-bottom:2px; }
+  .karte .knoepfe { display:flex; gap:6px; }
+  .karte .knoepfe button { flex:1; font:inherit; font-size:15px; background:#fff; color:var(--ink); border:1px solid var(--ink); border-radius:6px; padding:7px 6px; cursor:pointer; }
+  .karte .knoepfe button.an { background:var(--ink); color:#fff; }
+  .karte.wichtig { border:2px solid var(--ink); }
+  .karte.unwichtig { opacity:.55; }
+  .karte.r-ok { border:3px solid var(--ok); opacity:1; }
+  .karte.r-no { border:3px solid var(--no); opacity:1; }
+  .karte .erkl { font-size:15px; margin-top:8px; display:none; }
+  .karte.r-ok .erkl, .karte.r-no .erkl, .karte.r-egal .erkl { display:block; }
+  .filter { display:flex; gap:8px; flex-wrap:wrap; margin:6px 0; }
+  .filter button { font:inherit; font-size:15px; background:#fff; border:1px solid var(--grey); border-radius:20px; padding:5px 12px; cursor:pointer; color:var(--ink); }
+  .filter button.an { background:var(--ink); color:#fff; border-color:var(--ink); }
+
+  /* Kette */
+  .kette-wrap { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  @media (max-width:760px) { .kette-wrap { grid-template-columns:1fr; } }
+  .bausteine button, .kette button { display:block; width:100%; text-align:left; font:inherit; font-size:16px; background:#fff; color:var(--ink); border:1px solid var(--ink); border-radius:6px; padding:9px 12px; margin:0 0 8px; cursor:pointer; }
+  .bausteine button:disabled { opacity:.25; cursor:default; }
+  .kette button { border:2px solid var(--ink); }
+  .kette button .pos { font-weight:700; margin-right:6px; }
+  .kette button.ok { border-color:var(--ok); border-width:3px; }
+  .kette button.no { border-color:var(--no); border-width:3px; }
+  .kette .leer { border:1px dashed var(--grey); border-radius:6px; padding:9px 12px; margin:0 0 8px; color:var(--grey); font-size:16px; }
+  .pfeil { text-align:center; color:var(--grey); margin:-6px 0 2px; font-size:14px; }
+
+  /* Tabelle */
+  table.mk { border-collapse:collapse; width:100%; margin:10px 0; background:#fff; }
+  table.mk th, table.mk td { border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); padding:8px 10px; text-align:left; vertical-align:top; }
+  table.mk td.z { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .balken { height:14px; background:var(--ink); border-radius:2px; }
+
+  /* Fragen */
+  .frage { margin:16px 0 4px; font-weight:700; }
+  .opts button { display:block; width:100%; text-align:left; font:inherit; font-size:17px; background:#fff; color:var(--ink); border:1px solid var(--ink); border-radius:6px; padding:9px 12px; margin:0 0 6px; cursor:pointer; }
+  .opts button.gew { background:var(--ink); color:#fff; }
+  .opts button.ok { background:var(--ok); border-color:var(--ok); color:#fff; }
+  .opts button.no { background:var(--no); border-color:var(--no); color:#fff; }
+  .opts button.richtig { border:3px solid var(--ok); }
+  .opts button:disabled { cursor:default; }
+  .warum { font-size:16px; color:var(--grey); margin:2px 0 8px; display:none; }
+
+  textarea { font:inherit; font-size:18px; width:100%; min-height:220px; padding:10px 12px; border:2px solid var(--ink); border-radius:6px; }
+  .begriffe { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .begriffe span { border:1px solid var(--grey); border-radius:20px; padding:4px 12px; font-size:16px; background:#fff; }
+  .begriffe span.da { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .ergebnis { font-size:24px; font-weight:700; margin:10px 0; }
+  .gesendet { color:var(--ok); font-size:15px; }
+  .bild-liste { font-size:14px; color:var(--grey); }
+  a { color:var(--ink); }
+  .fuss { margin-top:40px; font-size:14px; color:var(--grey); text-align:center; }
+  @media (max-width:600px) { h1 { font-size:26px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">Biologie · Klasse 8 · Ökologie</p>
+  <h1>Der tote Schweinswal von Borkum</h1>
+  <p class="unter">Ein Mystery zu Schadstoffen im Nahrungsnetz</p>
+
+  <nav class="stat" id="nav"></nav>
+
+  <!-- START -->
+  <section class="st" id="st0">
+    <div class="fotobox"><img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Phocoena_phocoena_R%C3%B8m%C3%B8_Denmark_%282024-08-19%29.jpg/960px-Phocoena_phocoena_R%C3%B8m%C3%B8_Denmark_%282024-08-19%29.jpg" alt="Ein toter Schweinswal liegt am Nordseestrand" loading="lazy"></div>
+    <p class="quelle">Toter Schweinswal am Nordseestrand der Insel Rømø (dänisches Wattenmeer) · Foto: Olgierd Rudak, CC BY-SA 4.0, Wikimedia Commons</p>
+
+    <div class="info">
+      <b>Der Fall.</b> An einem Herbstmorgen findet eine Spaziergängerin am Nordstrand von Borkum einen toten Schweinswal. Fachleute untersuchen das Tier: Es war ein Jungtier, erst etwa ein Jahr alt, und hatte eine schwere Lungenentzündung. In seiner Speckschicht messen sie sehr viel <b>PCB</b> – einen giftigen Stoff.<br>
+      Das ist merkwürdig: Im Nordseewasser vor Borkum ist PCB nur in winzigen Spuren messbar. Und in Deutschland ist PCB seit 1989 verboten.
+    </div>
+
+    <div class="leitfrage"><b class="k">Leitfrage</b>Wie kann ein junger Schweinswal so viel Gift im Körper haben, obwohl im Meerwasser fast keins ist?</div>
+
+    <h3>So gehst du vor</h3>
+    <table class="mk">
+      <tr><td><b>1 Karten</b></td><td>Lies alle Mystery-Karten und sortiere: Was hilft dir, die Leitfrage zu beantworten – und was nicht?</td></tr>
+      <tr><td><b>2 Kette</b></td><td>Lege die wichtigen Schritte in die richtige Reihenfolge.</td></tr>
+      <tr><td><b>3 Zahlen</b></td><td>Werte Messwerte aus: Wo steckt wie viel PCB?</td></tr>
+      <tr><td><b>4 Erklärung</b></td><td>Beantworte die Leitfrage in eigenen Worten.</td></tr>
+      <tr><td><b>5 Test</b></td><td>Wende dein Wissen auf neue Fälle an.</td></tr>
+    </table>
+    <p class="zaehler">Ihr dürft zu zweit arbeiten. Wenn ihr festhängt, nutzt die Hilfen.</p>
+
+    <h3>Deine Klasse</h3>
+    <div class="klassen" id="klassenwahl">
+      <button onclick="setzeKlasse('8a')">8a</button>
+      <button onclick="setzeKlasse('8b')">8b</button>
+    </div>
+    <h3>Dein Vorname</h3>
+    <input class="name" id="name" autocomplete="off" placeholder="Vorname (bei Partnerarbeit: beide)">
+    <p id="nameHinweis"></p>
+    <p class="zaehler" id="datenHinweis">Deine Punkte werden mit Vorname und Klasse an deine Lehrkraft übermittelt.</p>
+    <div class="leiste"><button class="btn" onclick="zeige(1)">Los geht's</button></div>
+  </section>
+
+  <!-- STATION 1: KARTEN -->
+  <section class="st" id="st1">
+    <h2>Station 1 · Mystery-Karten</h2>
+    <div class="leitfrage"><b class="k">Leitfrage</b>Wie kann ein junger Schweinswal so viel Gift im Körper haben, obwohl im Meerwasser fast keins ist?</div>
+    <p class="aufg"><span class="nr">1.</span> <b>Lies</b> alle Karten genau. <b>Entscheide</b> bei jeder Karte: Hilft sie dir, die Leitfrage zu beantworten (<b>wichtig</b>) – oder nicht (<b>unwichtig</b>)? Wenn alle Karten sortiert sind, tippe auf „Überprüfen“.</p>
+    <div class="filter" id="filter1">
+      <button class="an" onclick="filtere('alle')">alle Karten</button>
+      <button onclick="filtere('offen')">noch offen</button>
+      <button onclick="filtere('wichtig')">wichtig</button>
+      <button onclick="filtere('unwichtig')">unwichtig</button>
+    </div>
+    <p class="zaehler" id="z1"></p>
+    <div class="karten" id="karten"></div>
+    <div class="hilfe"><b class="k">Hilfe</b>Frage dich bei jeder Karte: Erklärt sie, <b>woher</b> das PCB kommt, <b>wie</b> es in den Schweinswal gelangt, <b>warum</b> es dort bleibt oder <b>was</b> es im Körper anrichtet? Dann ist sie wichtig. Interessante Tatsachen über Schweinswale oder Borkum sind noch keine Erklärung.</div>
+    <div class="leiste"><button class="btn" id="pruef1" onclick="pruefe1()" disabled>Überprüfen</button><span class="gesendet"></span></div>
+    <div class="rueck" id="r1"></div>
+  </section>
+
+  <!-- STATION 2: KETTE -->
+  <section class="st" id="st2">
+    <h2>Station 2 · Die Kette</h2>
+    <p class="aufg"><span class="nr">2.</span> <b>Ordne</b> die sieben Schritte so, dass eine Kette vom Anfang bis zum Tod des jungen Schweinswals entsteht. Tippe die Schritte nacheinander an. Ein Tipp auf einen Schritt in deiner Kette nimmt ihn wieder heraus.</p>
+    <div class="kette-wrap">
+      <div><h3>Bausteine</h3><div class="bausteine" id="bausteine"></div></div>
+      <div><h3>Deine Kette</h3><div class="kette" id="kette"></div></div>
+    </div>
+    <div class="leiste">
+      <button class="btn" id="pruef2" onclick="pruefe2()" disabled>Überprüfen</button>
+      <button class="btn zweit" onclick="hilfe2()">Hilfe</button>
+      <span class="gesendet"></span>
+    </div>
+    <div id="h2"></div>
+    <div class="rueck" id="r2"></div>
+  </section>
+
+  <!-- STATION 3: ZAHLEN -->
+  <section class="st" id="st3">
+    <h2>Station 3 · Was die Zahlen verraten</h2>
+    <p>Fachleute messen, wie viel PCB in einem Kilogramm eines Lebewesens steckt. Die Tabelle zeigt vereinfachte Werte für eine Nahrungskette in der Nordsee.</p>
+    <table class="mk">
+      <thead><tr><th>Probe</th><th style="text-align:right">PCB in mg pro kg</th></tr></thead>
+      <tbody>
+        <tr><td>Meerwasser</td><td class="z">0,000 001</td></tr>
+        <tr><td>Algen (Plankton)</td><td class="z">0,005</td></tr>
+        <tr><td>Ruderfußkrebse</td><td class="z">0,02</td></tr>
+        <tr><td>Heringe</td><td class="z">0,2</td></tr>
+        <tr><td>Schweinswal (Speckschicht)</td><td class="z">10</td></tr>
+      </tbody>
+    </table>
+    <p class="quelle">Vereinfachte Modellwerte. Echte Messwerte schwanken stark je nach Ort, Tierart und Alter.</p>
+    <p class="aufg"><span class="nr">3.</span> <b>Werte</b> die Tabelle <b>aus</b>. Wähle bei jeder Frage eine Antwort und tippe dann auf „Überprüfen“.</p>
+    <div id="fragen3"></div>
+    <div class="hilfe"><b class="k">Hilfe</b>„Wie viel mal höher?“ rechnest du so: großer Wert geteilt durch kleinen Wert. Beispiel: 0,02 : 0,005 = 4. Im Ruderfußkrebs steckt also 4-mal so viel PCB wie in den Algen.</div>
+    <div class="leiste"><button class="btn" id="pruef3" onclick="pruefeMC(3)">Überprüfen</button><span class="gesendet"></span></div>
+    <div class="rueck" id="r3"></div>
+  </section>
+
+  <!-- STATION 4: ERKLÄRUNG -->
+  <section class="st" id="st4">
+    <h2>Station 4 · Das Rätsel lösen</h2>
+    <div class="leitfrage"><b class="k">Leitfrage</b>Wie kann ein junger Schweinswal so viel Gift im Körper haben, obwohl im Meerwasser fast keins ist?</div>
+    <p class="aufg"><span class="nr">4.</span> <b>Erkläre</b> in einem zusammenhängenden Text, wie es zum Tod des jungen Schweinswals kam. Nutze deine Kette aus Station 2 und möglichst viele Fachbegriffe. Schreibe mindestens fünf Sätze.</p>
+    <textarea id="text4" placeholder="Das PCB gelangt …" oninput="begriffeCheck()"></textarea>
+    <p class="zaehler"><span id="woerter">0 Wörter</span> · Fachbegriffe, die du schon verwendest:</p>
+    <div class="begriffe" id="begriffe"></div>
+    <div class="leiste">
+      <button class="btn zweit" onclick="toggle('sb4')">Satzbausteine</button>
+      <button class="btn zweit" onclick="kopiere()">Text kopieren</button>
+      <span class="zaehler" id="kopiert"></span>
+    </div>
+    <div class="hilfe" id="sb4" style="display:none"><b class="k">Satzbausteine</b>
+      Das PCB gelangt über … in die Nordsee. Im Wasser ist nur sehr wenig davon, aber … nehmen es auf.<br>
+      Weil PCB sich gut in … löst und kaum … wird, bleibt es im Körper.<br>
+      Auf jeder Stufe der Nahrungskette … , deshalb …<br>
+      Der Schweinswal steht weit oben im Nahrungsnetz. Darum …<br>
+      Das Junge bekommt das PCB über … . Dadurch wird sein … geschwächt, und …
+    </div>
+    <div class="leiste"><button class="btn" id="fertig4" onclick="fertig4()" disabled>Fertig – mit Musterlösung vergleichen</button><span class="gesendet"></span></div>
+    <div id="muster4"></div>
+  </section>
+
+  <!-- STATION 5: TEST -->
+  <section class="st" id="st5">
+    <h2>Station 5 · Test</h2>
+    <p class="aufg"><span class="nr">5.</span> <b>Wende</b> dein Wissen <b>an</b>. Wähle bei jeder Frage eine Antwort und tippe dann auf „Überprüfen“.</p>
+    <div id="fragen5"></div>
+    <div class="leiste"><button class="btn" id="pruef5" onclick="pruefeMC(5)">Überprüfen</button><span class="gesendet"></span></div>
+    <div class="rueck" id="r5"></div>
+  </section>
+
+  <div class="fuss">
+    <details>
+      <summary>Bildnachweis</summary>
+      <ul class="bild-liste" style="text-align:left">
+        <li><b>Toter Schweinswal:</b> <a href="https://commons.wikimedia.org/wiki/File:Phocoena_phocoena_R%C3%B8m%C3%B8_Denmark_(2024-08-19).jpg" target="_blank" rel="noopener">Phocoena phocoena Rømø Denmark (2024-08-19).jpg</a> – Olgierd Rudak, Lizenz: <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li>
+      </ul>
+      <p class="bild-liste" style="text-align:left">Der Fall des jungen Schweinswals von Borkum ist erfunden. Die Sachinformationen auf den Karten sind echt; die Messwerte in Station 3 sind vereinfachte Modellwerte.</p>
+    </details>
+  </div>
+</div>
+
+<script>
+/* ---------- Inhalte ---------- */
+// rel: true = wichtig, false = unwichtig, null = beides vertretbar
+const KARTEN = [
+  { t:'PCB ist eine Gruppe künstlich hergestellter Stoffe. Früher steckten sie zum Beispiel in Transformatoren, Farben und Fugenmassen zwischen Betonplatten.', rel:true, e:'Wichtig: Hier erfährst du, woher das PCB ursprünglich stammt.' },
+  { t:'In Deutschland ist PCB seit 1989 verboten. In alten Gebäuden, Geräten und im Schlamm von Häfen und Flüssen steckt es aber bis heute.', rel:true, e:'Wichtig: Das erklärt, warum es trotz Verbot noch PCB in der Umwelt gibt.' },
+  { t:'Über Flüsse wie Ems, Weser und Elbe gelangen Schadstoffe bis heute in die Nordsee.', rel:true, e:'Wichtig: So kommt das PCB ins Meer – die Ems mündet direkt neben Borkum.' },
+  { t:'PCB löst sich kaum in Wasser, aber sehr gut in Fett.', rel:true, e:'Wichtig: Deshalb ist im Wasser wenig PCB, im Fett der Tiere aber viel.' },
+  { t:'PCB wird im Körper von Tieren kaum abgebaut und kaum ausgeschieden. Es bleibt jahrelang im Fettgewebe gespeichert.', rel:true, e:'Wichtig: Weil es im Körper bleibt, kann es sich immer weiter ansammeln.' },
+  { t:'Winzige Algen im Meer (Plankton) nehmen PCB aus dem Wasser auf.', rel:true, e:'Wichtig: Hier beginnt die Nahrungskette – die Algen sind die Erzeuger.' },
+  { t:'Ruderfußkrebse sind nur wenige Millimeter groß. Jeder von ihnen frisst jeden Tag sehr viele Algen.', rel:true, e:'Wichtig: Ein Krebs nimmt das PCB aus sehr vielen Algen auf.' },
+  { t:'Heringe fressen vor allem Ruderfußkrebse – und zwar riesige Mengen davon.', rel:true, e:'Wichtig: Der Hering sammelt das PCB aus sehr vielen Krebsen.' },
+  { t:'Ein Schweinswal frisst jeden Tag mehrere Kilogramm Fisch, zum Beispiel Heringe.', rel:true, e:'Wichtig: Der Schweinswal nimmt das PCB aus sehr vielen Fischen auf.' },
+  { t:'Schweinswale haben unter der Haut eine dicke Speckschicht aus Fett. Sie hält warm und ist ein Energievorrat.', rel:true, e:'Wichtig: Im Fett der Speckschicht wird das PCB gespeichert.' },
+  { t:'Meeressäugetiere stehen weit oben im Nahrungsnetz. Fachleute sagen: Gerade sie reichern Schadstoffe besonders stark an.', rel:true, e:'Wichtig: Je weiter oben ein Tier in der Nahrungskette steht, desto mehr Schadstoff hat sich angesammelt.' },
+  { t:'Schweinswal-Mütter säugen ihr Junges viele Monate lang mit sehr fettreicher Milch.', rel:true, e:'Wichtig: Über die fettreiche Milch gelangt PCB in das Junge.' },
+  { t:'Mit dem Fett der Milch gibt die Mutter einen großen Teil ihres PCB an ihr Junges weiter. Besonders viel bekommt ihr erstes Junges.', rel:true, e:'Wichtig: Das erklärt, warum schon ein Jungtier so stark belastet ist.' },
+  { t:'Viel PCB im Körper kann das Immunsystem schwächen. Die Tiere werden dann leichter krank, zum Beispiel durch Bakterien oder Würmer in der Lunge.', rel:true, e:'Wichtig: So hängen das PCB und die Lungenentzündung zusammen.' },
+  { t:'Viel PCB kann auch die Fortpflanzung stören. Vor Schottland lebt eine kleine Gruppe Schwertwale (Orcas), bei der seit vielen Jahren kein Kalb mehr beobachtet wurde.', rel:null, e:'Beides vertretbar: Die Karte zeigt, dass PCB Meeressäugern schadet – für die Kette im Fall Borkum brauchst du sie aber nicht unbedingt.' },
+  { t:'Der tote Schweinswal hatte keine Spuren von Fischernetzen am Körper.', rel:true, e:'Wichtig: Damit kannst du eine andere Todesursache ausschließen (siehe die Karte zum Beifang).' },
+  { t:'Viele Schweinswale sterben als Beifang: Sie verfangen sich in Stellnetzen der Fischerei und ertrinken.', rel:null, e:'Beides vertretbar: Beifang ist eine echte Gefahr – in diesem Fall war es aber nicht die Ursache, weil keine Netzspuren gefunden wurden.' },
+  { t:'Schweinswale orientieren sich unter Wasser mit Klicklauten, ähnlich wie Fledermäuse (Echoortung).', rel:false, e:'Unwichtig: spannend, hat aber nichts mit dem Gift zu tun.' },
+  { t:'Das Wasser der Nordsee enthält etwa 3,5 Prozent Salz.', rel:false, e:'Unwichtig: Der Salzgehalt erklärt nicht, wie das PCB in den Wal kommt.' },
+  { t:'Seehunde ruhen bei Ebbe gern auf Sandbänken im Wattenmeer.', rel:false, e:'Unwichtig: Die Karte handelt von einer anderen Tierart und erklärt nichts zum Gift.' },
+  { t:'Borkum ist die größte der Ostfriesischen Inseln.', rel:false, e:'Unwichtig: Die Größe der Insel hat nichts mit dem Fall zu tun.' }
+];
+const KETTE = [
+  'PCB aus alten Quellen gelangt über die Flüsse in die Nordsee. Im Wasser ist nur sehr wenig davon.',
+  'Winzige Algen (Plankton) nehmen das PCB aus dem Wasser auf.',
+  'Ruderfußkrebse fressen sehr viele Algen. Das PCB aus all diesen Algen sammelt sich in ihnen.',
+  'Heringe fressen sehr viele Ruderfußkrebse. Die PCB-Menge in ihrem Körper wird noch größer.',
+  'Die Schweinswal-Mutter frisst jeden Tag viele Heringe. Das PCB wird in ihrer Speckschicht gespeichert.',
+  'Mit der fettreichen Milch bekommt das Junge einen großen Teil des PCB seiner Mutter.',
+  'Das Immunsystem des Jungen ist geschwächt. Es erkrankt an einer Lungenentzündung und stirbt.'
+];
+const HILFEN2 = [
+  'Beginne dort, wo das PCB herkommt, und ende mit dem Tod des jungen Schweinswals.',
+  'Folge dem Weg der Nahrung: Wer frisst wen? Algen → Krebse → Heringe → Schweinswal.',
+  'Das Junge frisst noch keine Heringe. Wie bekommt es trotzdem das PCB ab?'
+];
+const FRAGEN = {
+  3: [
+    { f:'In welcher Probe ist am meisten PCB pro Kilogramm?', o:['Meerwasser','Algen','Heringe','Schweinswal'], r:3, w:'Der Schweinswal steht am Ende der Nahrungskette – bei ihm ist der Wert am höchsten.' },
+    { f:'Wie viel mal höher ist der Wert im Hering als im Ruderfußkrebs?', o:['2-mal','10-mal','20-mal','100-mal'], r:1, w:'0,2 : 0,02 = 10' },
+    { f:'Wie viel mal höher ist der Wert im Schweinswal als im Hering?', o:['5-mal','10-mal','50-mal','500-mal'], r:2, w:'10 : 0,2 = 50' },
+    { f:'Wie viel mal höher ist der Wert im Schweinswal als im Meerwasser?', o:['1000-mal','10 000-mal','eine Million Mal','zehn Millionen Mal'], r:3, w:'10 : 0,000 001 = 10 000 000 – zehn Millionen Mal!' },
+    { f:'Wie nennt man es, wenn ein Stoff von Stufe zu Stufe der Nahrungskette immer mehr wird?', o:['Verdünnung','Anreicherung','Verdunstung','Fotosynthese'], r:1, w:'Man spricht von Anreicherung (Fachwort: Biomagnifikation).' }
+  ],
+  5: [
+    { f:'Warum hat ein Hering mehr PCB im Körper als ein einzelner Ruderfußkrebs?', o:['Weil Heringe PCB selbst herstellen.','Weil der Hering sehr viele Krebse frisst und das PCB in seinem Körper bleibt.','Weil Heringe mehr Meerwasser trinken.','Weil Heringe größer sind und deshalb mehr Fett aus dem Wasser filtern.'], r:1, w:'Der Hering nimmt das PCB aus sehr vielen Krebsen auf und kann es kaum abbauen.' },
+    { f:'An einem belasteten See frisst ein Seeadler Fische, ein Reh frisst Pflanzen. Wer ist wahrscheinlich stärker belastet?', o:['Das Reh, weil es mehr frisst.','Beide gleich, weil sie am selben See leben.','Der Seeadler, weil er am Ende einer längeren Nahrungskette steht.','Keiner, weil Tiere an Land nicht betroffen sind.'], r:2, w:'Der Seeadler frisst Fische, die selbst schon viel Schadstoff angesammelt haben.' },
+    { f:'PCB ist seit 1989 verboten. Warum gibt es trotzdem noch belastete Wale?', o:['Weil das Verbot nur für Wale gilt.','Weil PCB kaum abgebaut wird und noch in alten Gebäuden, Geräten und im Schlamm steckt.','Weil Wale PCB im Körper neu bilden.','Weil das Verbot erst nächstes Jahr gilt.'], r:1, w:'PCB ist sehr langlebig und gelangt aus alten Quellen weiter in die Umwelt.' },
+    { f:'Warum findet man das PCB im Schweinswal vor allem in der Speckschicht?', o:['Weil PCB sich gut in Fett löst.','Weil die Speckschicht außen liegt und das Gift von außen eindringt.','Weil der Wal das PCB dort absichtlich lagert.','Weil die Speckschicht aus Wasser besteht.'], r:0, w:'PCB ist fettlöslich – es wird dort gespeichert, wo viel Fett ist.' },
+    { f:'Welcher Stoff würde sich wahrscheinlich NICHT in der Nahrungskette anreichern?', o:['Ein Stoff, der sich gut in Fett löst und kaum abgebaut wird.','Ein Stoff, der sich gut in Wasser löst und schnell ausgeschieden wird.','Ein Stoff, der jahrelang im Körper bleibt.','Ein Stoff, der im Fettgewebe gespeichert wird.'], r:1, w:'Was schnell wieder ausgeschieden wird, kann sich nicht ansammeln.' },
+    { f:'Warum ist gerade das erste Junge einer Schweinswal-Mutter besonders gefährdet?', o:['Weil es kleiner ist als spätere Junge.','Weil die Mutter bis dahin schon lange PCB gesammelt hat und viel davon mit der Milch abgibt.','Weil es mehr Heringe frisst als seine Mutter.','Weil erste Junge immer im Winter geboren werden.'], r:1, w:'Die Mutter hat jahrelang PCB gespeichert und gibt beim ersten Jungen besonders viel davon ab.' }
+  ]
+};
+const BEGRIFFE = [
+  ['Nahrungskette', /nahrungs(kette|netz)/i],
+  ['Plankton / Algen', /plankton|alge/i],
+  ['Konsument', /konsument/i],
+  ['anreichern', /anreicher|reicher(t|n) sich|angereichert|sammelt sich|ansammel|angesammelt/i],
+  ['Fett', /fett/i],
+  ['nicht abgebaut', /abgebaut|abbau/i],
+  ['Milch', /milch|säug/i],
+  ['Immunsystem', /immunsystem|abwehr/i]
+];
+
+/* ---------- Hilfsfunktionen ---------- */
+function mische(a){ a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function toggle(id){ const e = document.getElementById(id); e.style.display = e.style.display === 'none' ? 'block' : 'none'; }
+
+/* ---------- Ergebnisse ---------- */
+const API = 'https://ergebnisse.lohku.workers.dev/api/ergebnis';
+const TOOL = 'gift8';
+const META = { titel:'Mystery: Der tote Schweinswal von Borkum (Kl. 8)', stationen:[['s1','1 Karten',19],['s2','2 Kette',7],['s3','3 Zahlen',5],['s4','4 Fachbegriffe',8],['s5','5 Test',6]], bewertet:['s1','s2','s3','s5'] };
+const MAX = { s1:19, s2:7, s3:5, s4:8, s5:6 };
+const ERG = {};
+let KLASSE = '';
+let SID = null;
+try { SID = sessionStorage.getItem('g8_sid'); } catch(e) {}
+if (!SID) { SID = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); try { sessionStorage.setItem('g8_sid', SID); } catch(e) {} }
+function setzeKlasse(k){
+  KLASSE = k;
+  document.querySelectorAll('#klassenwahl button').forEach(b => b.classList.toggle('aktiv', b.textContent === k));
+  document.getElementById('nameHinweis').textContent = '';
+}
+function notiere(st, punkte){
+  const k = 's' + st;
+  if (!ERG[k]) ERG[k] = { erst:punkte, best:punkte, max:MAX[k] };
+  else ERG[k].best = Math.max(ERG[k].best, punkte);
+  sende();
+}
+let sendeTimer = null;
+function sende(){
+  if (!API) return;
+  clearTimeout(sendeTimer);
+  sendeTimer = setTimeout(() => {
+    const body = JSON.stringify({ tool:TOOL, meta:META, sid:SID, name:document.getElementById('name').value.trim(), klasse:KLASSE, erg:ERG });
+    fetch(API, { method:'POST', headers:{ 'content-type':'application/json' }, body, keepalive:true })
+      .then(r => { if (r.ok) document.querySelectorAll('.gesendet').forEach(e => e.textContent = '✓ Ergebnis an die Lehrkraft gesendet'); }).catch(() => {});
+  }, 400);
+}
+
+/* ---------- Navigation ---------- */
+const STATIONEN = ['Start','1 Karten','2 Kette','3 Zahlen','4 Erklärung','5 Test'];
+const geschafft = new Set();
+let aktiv = 0;
+function baueNav(){
+  document.getElementById('nav').innerHTML = STATIONEN.map((s, i) =>
+    `<button class="${i === aktiv ? 'aktiv' : ''}" onclick="zeige(${i})">${geschafft.has(i) ? '<span class="h">✓</span>' : ''}${s}</button>`).join('');
+}
+function zeige(i){
+  if (i > 0 && (!document.getElementById('name').value.trim() || !KLASSE)) {
+    i = 0;
+    document.getElementById('nameHinweis').textContent = 'Bitte wähle zuerst deine Klasse und gib deinen Vornamen ein.';
+  }
+  aktiv = i;
+  document.querySelectorAll('section.st').forEach((s, j) => s.classList.toggle('aktiv', j === i));
+  baueNav();
+  window.scrollTo(0, 0);
+}
+function weiterKnopf(nach){
+  return nach < STATIONEN.length ? `<div class="leiste"><button class="btn" onclick="zeige(${nach})">Weiter zu Station ${nach}</button></div>` : '';
+}
+
+/* ---------- Station 1: Karten ---------- */
+const reihen1 = mische(KARTEN.map((k, i) => i));
+const wahl1 = {};
+let filter1 = 'alle', geprueft1 = false;
+function baueKarten(){
+  document.getElementById('karten').innerHTML = reihen1.map((ki, n) => {
+    const k = KARTEN[ki], w = wahl1[ki];
+    let kl = w === true ? 'wichtig' : w === false ? 'unwichtig' : '';
+    if (geprueft1) kl += k.rel === null ? ' r-egal' : (w === k.rel ? ' r-ok' : ' r-no');
+    const sicht = filter1 === 'alle' || (filter1 === 'offen' && w === undefined) || (filter1 === 'wichtig' && w === true) || (filter1 === 'unwichtig' && w === false);
+    return `<div class="karte ${kl}" style="${sicht ? '' : 'display:none'}">
+      <div><span class="knr">KARTE ${n + 1}</span><div class="txt">${esc(k.t)}</div></div>
+      <div class="knoepfe"><button class="${w === true ? 'an' : ''}" onclick="waehle1(${ki}, true)">wichtig</button><button class="${w === false ? 'an' : ''}" onclick="waehle1(${ki}, false)">unwichtig</button></div>
+      <div class="erkl">${esc(k.e)}</div></div>`;
+  }).join('');
+  const n = Object.keys(wahl1).length;
+  document.getElementById('z1').textContent = `${n} von ${KARTEN.length} Karten sortiert`;
+  document.getElementById('pruef1').disabled = n < KARTEN.length;
+}
+function waehle1(i, v){ wahl1[i] = v; if (geprueft1) { geprueft1 = false; document.getElementById('r1').innerHTML = ''; } baueKarten(); }
+function filtere(f){
+  filter1 = f;
+  document.querySelectorAll('#filter1 button').forEach(b => b.classList.toggle('an', b.getAttribute('onclick').includes("'" + f + "'")));
+  baueKarten();
+}
+function pruefe1(){
+  geprueft1 = true; filtere('alle');
+  let p = 0, max = 0;
+  KARTEN.forEach((k, i) => { if (k.rel !== null) { max++; if (wahl1[i] === k.rel) p++; } });
+  notiere(1, p); geschafft.add(1); baueNav();
+  document.getElementById('r1').innerHTML = `<p class="ergebnis">${p} von ${max} Karten richtig eingeordnet</p>
+    <p>Grün = richtig, rot = noch einmal überlegen. Bei grauen Karten ist beides vertretbar. Unter jeder Karte steht jetzt eine Erklärung. Du kannst deine Wahl noch ändern und erneut überprüfen.</p>` + weiterKnopf(2);
+}
+
+/* ---------- Station 2: Kette ---------- */
+const reihen2 = mische(KETTE.map((k, i) => i));
+let kette = [], geprueft2 = false, hilfeStufe = 0;
+function baueKette(){
+  document.getElementById('bausteine').innerHTML = reihen2.map(i =>
+    `<button ${kette.includes(i) ? 'disabled' : ''} onclick="nimm(${i})">${esc(KETTE[i])}</button>`).join('');
+  let h = '';
+  for (let p = 0; p < KETTE.length; p++) {
+    if (p > 0) h += '<div class="pfeil">▼</div>';
+    if (p < kette.length) {
+      const i = kette[p], kl = geprueft2 ? (i === p ? 'ok' : 'no') : '';
+      h += `<button class="${kl}" onclick="gib(${p})"><span class="pos">${p + 1}.</span>${esc(KETTE[i])}</button>`;
+    } else h += `<div class="leer">${p + 1}. …</div>`;
+  }
+  document.getElementById('kette').innerHTML = h;
+  document.getElementById('pruef2').disabled = kette.length < KETTE.length;
+}
+function nimm(i){ if (geprueft2) { geprueft2 = false; document.getElementById('r2').innerHTML = ''; } kette.push(i); baueKette(); }
+function gib(p){ if (geprueft2) { geprueft2 = false; document.getElementById('r2').innerHTML = ''; } kette.splice(p, 1); baueKette(); }
+function hilfe2(){
+  if (hilfeStufe < HILFEN2.length) hilfeStufe++;
+  document.getElementById('h2').innerHTML = HILFEN2.slice(0, hilfeStufe).map((t, i) => `<div class="hilfe"><b class="k">Hilfe ${i + 1}</b>${esc(t)}</div>`).join('');
+}
+function pruefe2(){
+  geprueft2 = true;
+  const p = kette.filter((i, pos) => i === pos).length;
+  notiere(2, p); geschafft.add(2); baueNav(); baueKette();
+  document.getElementById('r2').innerHTML = `<p class="ergebnis">${p} von ${KETTE.length} Schritten an der richtigen Stelle</p>` +
+    (p === KETTE.length ? '<p><b class="ok">Perfekt!</b> Das ist der Weg des Gifts vom Fluss bis in das junge Tier.</p>'
+                        : '<p>Rot markierte Schritte stehen noch falsch. Tippe sie an, um sie herauszunehmen, und lege sie neu.</p>') + weiterKnopf(3);
+}
+
+/* ---------- Fragen (Station 3 und 5) ---------- */
+const antw = { 3:{}, 5:{} }, geprueftMC = { 3:false, 5:false };
+function baueFragen(st){
+  document.getElementById('fragen' + st).innerHTML = FRAGEN[st].map((q, qi) => {
+    const a = antw[st][qi], g = geprueftMC[st];
+    return `<p class="frage">${qi + 1}. ${esc(q.f)}</p><div class="opts">` +
+      q.o.map((o, oi) => {
+        let kl = '';
+        if (g) { if (oi === a) kl = oi === q.r ? 'ok' : 'no'; else if (oi === q.r) kl = 'richtig'; }
+        else if (oi === a) kl = 'gew';
+        return `<button class="${kl}" ${g ? 'disabled' : ''} onclick="waehleMC(${st},${qi},${oi})">${esc(o)}</button>`;
+      }).join('') + `</div><p class="warum" style="${g ? 'display:block' : ''}">${esc(q.w)}</p>`;
+  }).join('');
+}
+function waehleMC(st, qi, oi){ antw[st][qi] = oi; baueFragen(st); }
+function pruefeMC(st){
+  const fr = FRAGEN[st], r = document.getElementById('r' + st);
+  if (geprueftMC[st]) { geprueftMC[st] = false; antw[st] = {}; baueFragen(st); r.innerHTML = ''; document.getElementById('pruef' + st).textContent = 'Überprüfen'; window.scrollTo(0, 0); return; }
+  if (Object.keys(antw[st]).length < fr.length) { r.innerHTML = '<p><b class="no">Bitte beantworte zuerst alle Fragen.</b></p>'; return; }
+  geprueftMC[st] = true; baueFragen(st);
+  const p = fr.filter((q, qi) => antw[st][qi] === q.r).length;
+  notiere(st, p); geschafft.add(st); baueNav();
+  document.getElementById('pruef' + st).textContent = 'Noch einmal versuchen';
+  let h = `<p class="ergebnis">${p} von ${fr.length} richtig</p>`;
+  if (st === 5) h += abschluss(p, fr.length);
+  r.innerHTML = h + weiterKnopf(st + 1);
+}
+function abschluss(p, n){
+  const nm = document.getElementById('name').value.trim();
+  const lob = p === n ? 'alles richtig – du hast das Mystery geknackt!' : p >= 4 ? 'sehr gut gemacht!' : 'schau dir die Erklärungen unter den Fragen noch einmal an.';
+  return `<p><b>${nm ? esc(nm) + ', ' : ''}${lob}</b></p>
+    <div class="merke"><b>Merke:</b> Schadstoffe wie PCB lösen sich gut in Fett und werden im Körper kaum abgebaut. Deshalb werden sie in einer Nahrungskette von Stufe zu Stufe immer stärker <b>angereichert</b>: Jedes Tier frisst sehr viele Beutetiere und behält deren Schadstoffe im Fettgewebe. Am stärksten belastet sind die Tiere am Ende der Nahrungskette, zum Beispiel Schweinswale, Seehunde oder Seeadler. Säugetiermütter geben einen Teil der Schadstoffe mit der Milch an ihre Jungen weiter.</div>
+    <p class="zaehler">Geschaffte Stationen: ${[1,2,3,4,5].filter(i => geschafft.has(i)).length} von 5. Mach einen Screenshot von dieser Seite und zeig ihn deiner Lehrkraft.</p>`;
+}
+
+/* ---------- Station 4: Erklärung ---------- */
+let begriffePunkte = 0;
+function begriffeCheck(){
+  const t = document.getElementById('text4').value;
+  const w = t.trim() ? t.trim().split(/\s+/).length : 0;
+  document.getElementById('woerter').textContent = w + (w === 1 ? ' Wort' : ' Wörter');
+  begriffePunkte = 0;
+  document.getElementById('begriffe').innerHTML = BEGRIFFE.map(([n, re]) => { const da = re.test(t); if (da) begriffePunkte++; return `<span class="${da ? 'da' : ''}">${da ? '✓ ' : ''}${n}</span>`; }).join('');
+  document.getElementById('fertig4').disabled = w < 40;
+}
+function fertig4(){
+  notiere(4, begriffePunkte); geschafft.add(4); baueNav();
+  document.getElementById('muster4').innerHTML = `<div class="merke"><b>Musterlösung zum Vergleich</b><br>
+    PCB stammt aus alten Geräten, Farben und Fugenmassen. Obwohl es seit 1989 verboten ist, gelangt es bis heute über Flüsse wie die Ems in die Nordsee. Im Wasser ist nur sehr wenig PCB, weil es sich kaum in Wasser löst. Algen (Plankton) nehmen es auf. Ruderfußkrebse fressen sehr viele Algen, Heringe fressen sehr viele Krebse, und der Schweinswal frisst jeden Tag viele Heringe. Weil PCB sich gut in Fett löst und kaum abgebaut wird, bleibt es in jedem Tier gespeichert. So wird es von Stufe zu Stufe der Nahrungskette immer mehr angereichert. Der Schweinswal steht weit oben im Nahrungsnetz und speichert sehr viel PCB in seiner Speckschicht. Die Mutter gibt mit ihrer fettreichen Milch einen großen Teil davon an ihr Junges weiter. Dadurch wird das Immunsystem des Jungen geschwächt. Es erkrankt an einer Lungenentzündung und stirbt.</div>
+    <p>Vergleiche: Hast du alle Schritte erklärt? Ergänze in deinem Text, was noch fehlt.</p>` + weiterKnopf(5);
+}
+function kopiere(){
+  const t = document.getElementById('text4').value, z = document.getElementById('kopiert');
+  const ok = () => z.textContent = 'Kopiert – du kannst den Text jetzt z. B. in Teams einfügen.';
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok).catch(() => altKopie());
+  else altKopie();
+  function altKopie(){ const ta = document.getElementById('text4'); ta.select(); try { document.execCommand('copy'); ok(); } catch(e) { z.textContent = 'Markiere den Text und kopiere ihn selbst.'; } }
+}
+
+/* ---------- Start ---------- */
+baueKarten(); baueKette(); baueFragen(3); baueFragen(5); begriffeCheck();
+zeige(0);
+</script>
+</body>
+</html>
