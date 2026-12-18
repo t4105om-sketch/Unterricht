@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape Room: Der Tresor im Rathaus</title>
+<style>
+  :root { --ink:#1A1A1A; --grey:#595959; --light:#F2F2F2; --line:#BFBFBF; --ok:#2E6B3A; --no:#A12A2A; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Calibri, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:#FAFAF8; font-size:18px; line-height:1.5; -webkit-text-size-adjust:100%; }
+  .wrap { max-width:960px; margin:0 auto; padding:18px 16px 60px; }
+  .kicker { font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--grey); font-weight:700; margin:0 0 4px; }
+  h1 { font-size:32px; margin:0 0 4px; line-height:1.15; }
+  h2 { font-size:25px; margin:4px 0 12px; display:flex; align-items:center; gap:10px; }
+  h3 { font-size:20px; margin:18px 0 6px; }
+  .unter { color:var(--grey); margin:0 0 14px; }
+  .info { background:var(--light); border-left:6px solid var(--ink); padding:12px 16px; margin:0 0 16px; }
+  .brief { background:#fff; border:2px solid var(--ink); border-radius:6px; padding:16px 20px; margin:12px 0; font-size:19px; }
+  .hilfe { border:1px dashed var(--grey); border-radius:6px; padding:10px 14px; margin:10px 0; font-size:17px; background:#fff; }
+  .hilfe b.k { font-size:12px; letter-spacing:3px; text-transform:uppercase; color:var(--grey); display:block; margin-bottom:2px; }
+  .btn { font:inherit; font-size:18px; font-weight:700; background:var(--ink); color:#fff; border:0; padding:12px 22px; border-radius:6px; cursor:pointer; }
+  .btn.zweit { background:#fff; color:var(--ink); border:2px solid var(--ink); }
+  .btn:disabled { opacity:.35; cursor:default; }
+  .leiste { display:flex; gap:12px; flex-wrap:wrap; align-items:center; margin:14px 0; }
+  input.feld { font:inherit; font-size:18px; padding:10px 12px; border:2px solid var(--ink); border-radius:6px; width:100%; max-width:380px; }
+  input.zahl { font:inherit; font-size:22px; width:150px; padding:8px 12px; border:2px solid var(--ink); border-radius:6px; text-align:center; }
+  .fehler { color:var(--no); font-weight:700; min-height:26px; }
+  .gut { color:var(--ok); font-weight:700; }
+  section.st { display:none; } section.st.aktiv { display:block; }
+
+  .kopf { position:sticky; top:0; z-index:5; background:#FAFAF8; border-bottom:1px solid var(--line); margin:0 -16px 14px; padding:8px 16px; display:none; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+  .kopf .team { font-weight:700; }
+  .uhr { font-family:"Courier New", Courier, monospace; font-size:26px; font-weight:700; letter-spacing:1px; }
+  .uhr.knapp { color:var(--no); }
+  .ziffern { display:flex; gap:6px; }
+  .ziffern span { display:inline-flex; align-items:center; gap:3px; border:1px solid var(--ink); border-radius:6px; padding:2px 6px; background:#fff; font-weight:700; font-size:18px; min-width:52px; justify-content:center; }
+  .ziffern span.leer { color:var(--line); border-color:var(--line); }
+
+  .raster { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:12px; margin:12px 0; }
+  .raetsel { background:#fff; border:2px solid var(--ink); border-radius:8px; padding:14px 16px; cursor:pointer; text-align:left; font:inherit; color:var(--ink); }
+  .raetsel .t { font-weight:700; font-size:19px; display:flex; align-items:center; gap:8px; }
+  .raetsel .s { color:var(--grey); font-size:16px; }
+  .raetsel.geloest { border-color:var(--ok); background:#F4F8F4; }
+  .raetsel.geloest .s { color:var(--ok); font-weight:700; }
+  .tresor { background:var(--ink); color:#fff; border-color:var(--ink); }
+  .tresor .s { color:#ddd; }
+  svg.sym { width:26px; height:26px; flex:none; }
+
+  table.mk { border-collapse:collapse; width:100%; margin:10px 0; background:#fff; }
+  table.mk th, table.mk td { border-top:1px solid var(--ink); border-bottom:1px solid var(--ink); padding:7px 10px; text-align:center; }
+  table.mk th:first-child, table.mk td:first-child { text-align:left; }
+  .karte { background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px 12px; margin:0 0 8px; }
+  .karte .t { margin-bottom:6px; }
+  .wahl { display:flex; gap:6px; flex-wrap:wrap; }
+  .wahl button { font:inherit; font-size:15px; background:#fff; color:var(--ink); border:1px solid var(--ink); border-radius:6px; padding:6px 10px; cursor:pointer; }
+  .wahl button.an { background:var(--ink); color:#fff; }
+  .karte.no { border:3px solid var(--no); }
+  .karte.ok { border:3px solid var(--ok); }
+  .opts button { display:block; width:100%; text-align:left; font:inherit; font-size:17px; background:#fff; color:var(--ink); border:1px solid var(--ink); border-radius:6px; padding:8px 12px; margin:0 0 6px; cursor:pointer; }
+  .opts button.an { background:var(--ink); color:#fff; }
+  .frage { font-weight:700; margin:14px 0 4px; }
+  .belohnung { border:3px solid var(--ok); border-radius:8px; background:#fff; padding:14px 18px; margin:14px 0; font-size:20px; display:flex; align-items:center; gap:12px; }
+  .belohnung b.z { font-size:40px; font-family:"Courier New", Courier, monospace; }
+  .tresorfeld { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin:14px 0; }
+  .tresorfeld label { display:flex; flex-direction:column; align-items:center; gap:4px; }
+  .tresorfeld input { font:inherit; font-size:34px; width:64px; height:72px; text-align:center; border:2px solid var(--ink); border-radius:8px; font-family:"Courier New", Courier, monospace; font-weight:700; }
+  .gesendet { color:var(--ok); font-size:15px; }
+  .fuss { margin-top:40px; font-size:14px; color:var(--grey); text-align:center; }
+  @media (max-width:600px) { h1 { font-size:26px; } .uhr { font-size:22px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kopf" id="kopf">
+    <span class="team" id="kopfTeam"></span>
+    <span class="ziffern" id="kopfZiffern"></span>
+    <span class="uhr" id="uhr">45:00</span>
+  </div>
+
+  <!-- START -->
+  <section class="st" id="v-start">
+    <p class="kicker">Sozialwissenschaften · Einführungsphase · Escape Room</p>
+    <h1>Der Tresor im Rathaus</h1>
+    <p class="unter">Wirtschaft, Politik und Gesellschaft – knackt den Code, bevor der Weihnachtsmarkt ins Wasser fällt</p>
+    <div class="brief">
+      <b>Eilmeldung aus dem Rathaus:</b> Morgen soll der große Weihnachtsmarkt eröffnen. Doch die Kasse mit den Einnahmen für den Spendenstand, alle Standgenehmigungen und die Schlüssel für die Buden liegen im Tresor der Bürgermeisterin – und die ist mit Grippe im Bett.<br><br>
+      Am Telefon krächzt sie nur noch: „Ich habe den Code in fünf Aufgaben versteckt. Wer sich in Wirtschaft, Politik und Gesellschaft auskennt, findet ihn …“<br><br>
+      Ihr habt <b>45 Minuten</b>. Jede gelöste Aufgabe verrät euch eine Ziffer und ein Symbol. Am Tresor müsst ihr die Ziffern in der richtigen Reihenfolge eingeben.
+    </div>
+    <h3>So spielt ihr</h3>
+    <ul>
+      <li>Ihr arbeitet als Team auf <b>einem</b> Gerät. Die Reihenfolge der Aufgaben ist egal.</li>
+      <li>Wenn ihr festhängt, gibt es pro Aufgabe zwei <b>Hinweise</b>. Jeder Hinweis kostet euch einen Punkt.</li>
+      <li>Falsche Eingaben kosten nichts – aber Zeit.</li>
+    </ul>
+    <h3>Euer Teamname</h3>
+    <input class="feld" id="teamname" maxlength="30" autocomplete="off" placeholder="z. B. Die Lebkuchen-Lobby">
+    <h3>Wer ist im Team? (Vornamen)</h3>
+    <input class="feld" id="mitglieder" maxlength="60" autocomplete="off" placeholder="z. B. Lena, Ben, Aylin, Jonas">
+    <p class="fehler" id="startFehler"></p>
+    <p class="zaehler" style="color:var(--grey);font-size:16px">Teamname, Vornamen und Punkte werden an eure Lehrkraft übermittelt.</p>
+    <div class="leiste"><button class="btn" onclick="starte()">Timer starten und los!</button></div>
+  </section>
+
+  <!-- ÜBERSICHT -->
+  <section class="st" id="v-hub">
+    <h2>Die fünf Aufgaben der Bürgermeisterin</h2>
+    <p>Wählt eine Aufgabe. Habt ihr alle fünf Ziffern, geht es zum Tresor.</p>
+    <div class="raster" id="hubRaster"></div>
+  </section>
+
+  <!-- RÄTSEL 1: MARKT -->
+  <section class="st" id="v-r1">
+    <h2><span data-sym="stern"></span> Aufgabe 1 · Der Glühweinstand</h2>
+    <div class="info">Herr Krüger betreibt den Glühweinstand. Er will wissen, welchen Preis er pro Becher verlangen soll. Seine Marktforschung hat ergeben, wie viele Becher pro Abend <b>nachgefragt</b> würden und wie viele Becher die Glühweinstände zu diesem Preis <b>anbieten</b> würden.</div>
+    <table class="mk">
+      <tr><th>Preis pro Becher</th><th>2 €</th><th>3 €</th><th>4 €</th><th>5 €</th><th>6 €</th></tr>
+      <tr><td>Nachfrage (Becher)</td><td>400</td><td>300</td><td>200</td><td>120</td><td>60</td></tr>
+      <tr><td>Angebot (Becher)</td><td>50</td><td>120</td><td>200</td><td>280</td><td>350</td></tr>
+    </table>
+    <p class="frage">Bei welchem Preis (in €) räumt sich der Markt – es wird also genau so viel angeboten wie nachgefragt?</p>
+    <div class="leiste"><input class="zahl" id="a1" inputmode="decimal" placeholder="?"> <button class="btn" onclick="pruefe(1)">Prüfen</button></div>
+    <p class="fehler" id="f1"></p>
+    <div id="h1box"></div>
+    <div class="leiste"><button class="btn zweit" id="hb1" onclick="hinweis(1)">Hinweis anzeigen (−1 Punkt)</button><button class="btn zweit" onclick="zeige('hub')">Zur Übersicht</button></div>
+    <div id="b1"></div>
+  </section>
+
+  <!-- RÄTSEL 2: GEWALTENTEILUNG -->
+  <section class="st" id="v-r2">
+    <h2><span data-sym="glocke"></span> Aufgabe 2 · Wer hat hier das Sagen?</h2>
+    <div class="info">Auf dem Schreibtisch der Bürgermeisterin liegen acht Visitenkarten, wild durcheinander. Sie gehören zu Einrichtungen in Deutschland. Damit die Macht im Staat nicht in einer Hand liegt, ist sie auf drei Gewalten verteilt: Die <b>Legislative</b> beschließt Gesetze, die <b>Exekutive</b> führt sie aus, die <b>Judikative</b> spricht Recht.</div>
+    <p class="frage">Ordnet jede Visitenkarte der richtigen Gewalt zu.</p>
+    <div id="r2karten"></div>
+    <div class="leiste"><button class="btn" onclick="pruefe(2)">Prüfen</button></div>
+    <p class="fehler" id="f2"></p>
+    <div id="h2box"></div>
+    <div class="leiste"><button class="btn zweit" id="hb2" onclick="hinweis(2)">Hinweis anzeigen (−1 Punkt)</button><button class="btn zweit" onclick="zeige('hub')">Zur Übersicht</button></div>
+    <div id="b2"></div>
+  </section>
+
+  <!-- RÄTSEL 3: ROLLEN -->
+  <section class="st" id="v-r3">
+    <h2><span data-sym="kerze"></span> Aufgabe 3 · Was man von Frau Yilmaz erwartet</h2>
+    <div class="info">
+      Frau Yilmaz verkauft am Stand Glühwein und Kinderpunsch. Jeder Mensch nimmt in der Gesellschaft <b>Rollen</b> ein – hier die Rolle „Verkäuferin“. An eine Rolle sind Erwartungen geknüpft. Der Soziologe Ralf Dahrendorf unterscheidet drei Arten:<br>
+      <b>Muss-Erwartungen</b> sind meist gesetzlich geregelt. Wer sie verletzt, muss mit harten Strafen rechnen (z. B. Bußgeld, Strafverfahren).<br>
+      <b>Soll-Erwartungen</b> sind nicht gesetzlich geregelt, aber fast alle erwarten sie. Wer sie verletzt, erntet Ärger oder Ablehnung.<br>
+      <b>Kann-Erwartungen</b> sind freiwillig. Wer sie erfüllt, bekommt Anerkennung – wer nicht, hat keine Nachteile.
+    </div>
+    <p class="frage">Ordnet jede Erwartung an Frau Yilmaz richtig zu.</p>
+    <div id="r3karten"></div>
+    <div class="leiste"><button class="btn" onclick="pruefe(3)">Prüfen</button></div>
+    <p class="fehler" id="f3"></p>
+    <div id="h3box"></div>
+    <div class="leiste"><button class="btn zweit" id="hb3" onclick="hinweis(3)">Hinweis anzeigen (−1 Punkt)</button><button class="btn zweit" onclick="zeige('hub')">Zur Übersicht</button></div>
+    <div id="b3"></div>
+  </section>
+
+  <!-- RÄTSEL 4: MEHRWERTSTEUER -->
+  <section class="st" id="v-r4">
+    <h2><span data-sym="tanne"></span> Aufgabe 4 · Was der Staat am Geschenk verdient</h2>
+    <div class="info">Unter dem Weihnachtsbaum im Rathaus liegt ein Geschenk mit Kassenzettel: ein Brettspiel für <b>59,50 €</b>. Auf dem Zettel steht: „Im Preis sind 19 % Mehrwertsteuer enthalten.“ Die Mehrwertsteuer (Umsatzsteuer) wird auf den Nettopreis aufgeschlagen und geht an den Staat.</div>
+    <p class="frage">Wie viel Euro Mehrwertsteuer stecken in den 59,50 €?</p>
+    <div class="leiste"><input class="zahl" id="a4" inputmode="decimal" placeholder="?"> <span>€</span> <button class="btn" onclick="pruefe(4)">Prüfen</button></div>
+    <p class="fehler" id="f4"></p>
+    <div id="h4box"></div>
+    <div class="leiste"><button class="btn zweit" id="hb4" onclick="hinweis(4)">Hinweis anzeigen (−1 Punkt)</button><button class="btn zweit" onclick="zeige('hub')">Zur Übersicht</button></div>
+    <div id="b4"></div>
+  </section>
+
+  <!-- RÄTSEL 5: WAHLEN -->
+  <section class="st" id="v-r5">
+    <h2><span data-sym="geschenk"></span> Aufgabe 5 · Der Wahlzettel im Adventskalender</h2>
+    <div class="info">Im Adventskalender der Bürgermeisterin stecken statt Schokolade vier Fragen zur Demokratie. Erst wenn <b>alle vier</b> richtig beantwortet sind, öffnet sich das letzte Türchen.</div>
+    <div id="r5fragen"></div>
+    <div class="leiste"><button class="btn" onclick="pruefe(5)">Prüfen</button></div>
+    <p class="fehler" id="f5"></p>
+    <div id="h5box"></div>
+    <div class="leiste"><button class="btn zweit" id="hb5" onclick="hinweis(5)">Hinweis anzeigen (−1 Punkt)</button><button class="btn zweit" onclick="zeige('hub')">Zur Übersicht</button></div>
+    <div id="b5"></div>
+  </section>
+
+  <!-- TRESOR -->
+  <section class="st" id="v-tresor">
+    <h2>Der Tresor</h2>
+    <div class="info">Auf der Tresortür sind fünf Symbole eingraviert. Unter jedes Symbol gehört die Ziffer, die ihr bei der Aufgabe mit diesem Symbol gefunden habt.</div>
+    <div class="tresorfeld" id="tresorfeld"></div>
+    <div class="leiste"><button class="btn" onclick="oeffneTresor()">Tresor öffnen</button><button class="btn zweit" onclick="zeige('hub')">Zur Übersicht</button></div>
+    <p class="fehler" id="fT"></p>
+  </section>
+
+  <!-- ENDE -->
+  <section class="st" id="v-ende">
+    <h2>Der Tresor ist offen!</h2>
+    <div id="endeBox"></div>
+  </section>
+
+  <p class="fuss">Escape Room für den Sozialwissenschaftsunterricht · Die Geschichte ist erfunden.</p>
+</div>
+
+<script>
+/* ---------- Symbole ---------- */
+const SYM = {
+  stern:'<svg class="sym" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6L2.5 9.4l6.6-.8z" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  glocke:'<svg class="sym" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 2H4.2z" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 20.5a2 2 0 0 0 4 0M12 3v2" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  kerze:'<svg class="sym" viewBox="0 0 24 24"><rect x="8.5" y="10" width="7" height="11" rx="1" fill="none" stroke="#1A1A1A" stroke-width="1.8"/><path d="M12 3c1.8 2 2 3.6 0 5.4C10 6.6 10.2 5 12 3z" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 8.4V10" stroke="#1A1A1A" stroke-width="1.6"/></svg>',
+  tanne:'<svg class="sym" viewBox="0 0 24 24"><path d="M12 2.5l5 6.5h-3l4.5 6h-3.5l3.5 4.5H5.5L9 15H5.5L10 9H7z" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 19.5v2.5" stroke="#1A1A1A" stroke-width="2"/></svg>',
+  geschenk:'<svg class="sym" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="4" fill="none" stroke="#1A1A1A" stroke-width="1.8"/><rect x="5" y="13" width="14" height="8" fill="none" stroke="#1A1A1A" stroke-width="1.8"/><path d="M12 9v12M12 9c-2-4-6-4-5.5-1.5S11 9 12 9zM12 9c2-4 6-4 5.5-1.5S13 9 12 9z" fill="none" stroke="#1A1A1A" stroke-width="1.6" stroke-linejoin="round"/></svg>'
+};
+document.querySelectorAll('[data-sym]').forEach(e => e.innerHTML = SYM[e.dataset.sym]);
+
+/* ---------- Spieldaten ---------- */
+const R = {
+  1:{ titel:'Der Glühweinstand', fach:'Wirtschaft', sym:'stern', ziffer:4,
+      hinweise:['Sucht in der Tabelle die Spalte, in der beide Zahlen gleich groß sind.', 'Bei 4 € werden genau 200 Becher nachgefragt und 200 Becher angeboten. Das ist der Gleichgewichtspreis.'],
+      erkl:'Beim <b>Gleichgewichtspreis</b> von 4 € stimmen Angebot und Nachfrage überein (200 Becher). Ist der Preis höher, bleibt Glühwein übrig (Angebotsüberhang); ist er niedriger, reicht er nicht für alle (Nachfrageüberhang).' },
+  2:{ titel:'Wer hat hier das Sagen?', fach:'Politik', sym:'glocke', ziffer:7,
+      hinweise:['Gesetze werden in Parlamenten beschlossen. Gerichte gehören zur Judikative. Alles, was regiert oder verwaltet, gehört zur Exekutive.', 'Legislative: Bundestag, Bundesrat, Landtag NRW. Judikative: die beiden Gerichte. Der Rest ist Exekutive.'],
+      erkl:'<b>Legislative</b>: Bundestag, Bundesrat (wirkt bei Gesetzen mit), Landtag NRW. <b>Exekutive</b>: Bundesregierung, Polizei, Finanzamt. <b>Judikative</b>: Bundesverfassungsgericht, Amtsgericht.' },
+  3:{ titel:'Was man von Frau Yilmaz erwartet', fach:'Gesellschaft', sym:'kerze', ziffer:2,
+      hinweise:['Fragt euch bei jeder Erwartung: Steht das in einem Gesetz? Würden sich Kund:innen beschweren? Oder ist es eine freiwillige Extra-Freundlichkeit?', 'Muss: Wechselgeld und Jugendschutz. Soll: freundlich grüßen und nicht genervt reagieren. Kann: Mütze und Lebkuchen.'],
+      erkl:'<b>Muss</b>: korrektes Wechselgeld (sonst Betrug), kein Glühwein an 14-Jährige (Jugendschutzgesetz). <b>Soll</b>: freundlich grüßen, geduldig bleiben – sonst gibt es Beschwerden. <b>Kann</b>: Weihnachtsmütze, ein Lebkuchen für Stammkundschaft – nett, aber freiwillig.' },
+  4:{ titel:'Was der Staat am Geschenk verdient', fach:'Wirtschaft/Staat', sym:'tanne', ziffer:9,
+      hinweise:['Vorsicht, Falle: 19 % von 59,50 € ist falsch! Die 59,50 € sind schon der Preis <i>mit</i> Steuer, also 119 % des Nettopreises.', 'Nettopreis = 59,50 € : 1,19 = 50 €. Die Steuer ist die Differenz zum Bruttopreis.'],
+      erkl:'59,50 € sind 119 % des Nettopreises. Netto: 59,50 € : 1,19 = 50,00 €. Mehrwertsteuer: 59,50 € − 50,00 € = <b>9,50 €</b>. Eure Ziffer ist die Zahl vor dem Komma.' },
+  5:{ titel:'Der Wahlzettel im Adventskalender', fach:'Politik', sym:'geschenk', ziffer:5,
+      hinweise:['Zwei Antworten sind sicher: Es gibt 16 Bundesländer, und bei der Bundestagswahl darf man ab 18 wählen.', 'Die Zweitstimme entscheidet über die Sitzverteilung. Die Bundeskanzlerin oder den Bundeskanzler wählt der Bundestag.'],
+      erkl:'Bei der Bundestagswahl gilt das Wahlalter 18 (über eine Senkung auf 16 wird gestritten; bei der Europawahl und in NRW bei Kommunalwahlen darf man schon ab 16 wählen). Die <b>Zweitstimme</b> entscheidet über die Sitzverteilung der Parteien. Der <b>Bundestag</b> wählt die Kanzlerin oder den Kanzler. Deutschland hat <b>16</b> Bundesländer.' }
+};
+const R2 = [['Bundestag','leg'],['Bundesregierung','exe'],['Bundesverfassungsgericht','jud'],['Polizei NRW','exe'],['Bundesrat','leg'],['Amtsgericht Kempen','jud'],['Landtag NRW','leg'],['Finanzamt','exe']];
+const R2N = { leg:'Legislative', exe:'Exekutive', jud:'Judikative' };
+const R3 = [['Sie gibt beim Bezahlen das Wechselgeld korrekt heraus.','muss'],['Sie grüßt die Kundschaft freundlich.','soll'],['Sie trägt beim Verkaufen eine Weihnachtsmütze.','kann'],['Sie verkauft keinen Glühwein an 14-Jährige.','muss'],['Sie rollt nicht genervt mit den Augen, wenn jemand lange überlegt.','soll'],['Sie schenkt Stammkund:innen einen Lebkuchen.','kann']];
+const R3N = { muss:'Muss', soll:'Soll', kann:'Kann' };
+const R5 = [
+  ['Ab welchem Alter darf man bei der Bundestagswahl wählen?', ['14','16','18','21'], 2],
+  ['Welche Stimme entscheidet bei der Bundestagswahl über die Sitzverteilung der Parteien im Bundestag?', ['die Erststimme','die Zweitstimme','beide gleich viel','die Stimme der Bundespräsidentin oder des Bundespräsidenten'], 1],
+  ['Wer wählt die Bundeskanzlerin oder den Bundeskanzler?', ['das Volk direkt','der Bundestag','der Bundesrat','das Bundesverfassungsgericht'], 1],
+  ['Wie viele Bundesländer hat Deutschland?', ['12','15','16','17'], 2]
+];
+const TRESOR = ['kerze','stern','geschenk','glocke','tanne'];
+const DAUER = 45 * 60;
+
+/* ---------- Zustand ---------- */
+let S = { team:'', mitglieder:'', start:0, geloest:{}, hinweise:{1:0,2:0,3:0,4:0,5:0}, offen:false, ende:0, w2:{}, w3:{}, w5:{} };
+function speichere(){ try { sessionStorage.setItem('esc_ef', JSON.stringify(S)); } catch(e) {} }
+function lade(){ try { const x = JSON.parse(sessionStorage.getItem('esc_ef') || 'null'); if (x && x.start) S = Object.assign(S, x); } catch(e) {} }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function zahl(s){ return parseFloat(String(s).replace(/\s|€/g, '').replace(',', '.')); }
+
+/* ---------- Ergebnisse ---------- */
+const API = 'https://ergebnisse.lohku.workers.dev/api/ergebnis';
+const TOOL = 'escapeef';
+const META = { titel:'Escape Room: Der Tresor im Rathaus (EF Sowi)', stationen:[['s1','1 Markt',3],['s2','2 Gewaltenteilung',3],['s3','3 Rollen',3],['s4','4 Mehrwertsteuer',3],['s5','5 Wahlen',3],['s6','Tresor offen',1],['s7','Restzeit (min)',45]], bewertet:['s1','s2','s3','s4','s5','s6'] };
+let SID = null;
+try { SID = sessionStorage.getItem('esc_sid'); } catch(e) {}
+if (!SID) { SID = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); try { sessionStorage.setItem('esc_sid', SID); } catch(e) {} }
+function punkte(n){ return S.geloest[n] ? Math.max(1, 3 - S.hinweise[n]) : 0; }
+function sende(){
+  const erg = {};
+  for (let n = 1; n <= 5; n++) if (S.geloest[n]) { const p = punkte(n); erg['s' + n] = { erst:p, best:p, max:3 }; }
+  if (S.offen) { erg.s6 = { erst:1, best:1, max:1 }; const r = restMin(); erg.s7 = { erst:r, best:r, max:45 }; }
+  const name = (S.team + (S.mitglieder ? ' (' + S.mitglieder + ')' : '')).slice(0, 40);
+  fetch(API, { method:'POST', headers:{ 'content-type':'application/json' }, body:JSON.stringify({ tool:TOOL, meta:META, sid:SID, name, klasse:'EF', erg }), keepalive:true })
+    .then(r => { if (r.ok) document.querySelectorAll('.gesendet').forEach(e => e.textContent = '✓ Ergebnis an die Lehrkraft gesendet'); }).catch(() => {});
+}
+
+/* ---------- Timer ---------- */
+function rest(){ const jetzt = S.offen ? S.ende : Date.now(); return DAUER - Math.floor((jetzt - S.start) / 1000); }
+function restMin(){ return Math.max(0, Math.floor(rest() / 60)); }
+function tick(){
+  if (!S.start) return;
+  const r = rest(), a = Math.abs(r), t = (r < 0 ? '+' : '') + String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0');
+  const u = document.getElementById('uhr'); u.textContent = t; u.classList.toggle('knapp', r < 300);
+}
+setInterval(tick, 1000);
+
+/* ---------- Navigation ---------- */
+function zeige(v){
+  document.querySelectorAll('section.st').forEach(s => s.classList.toggle('aktiv', s.id === 'v-' + v));
+  document.getElementById('kopf').style.display = v === 'start' ? 'none' : 'flex';
+  if (v === 'hub') baueHub();
+  if (v === 'tresor') baueTresor();
+  baueKopf(); window.scrollTo(0, 0);
+}
+function baueKopf(){
+  document.getElementById('kopfTeam').textContent = S.team;
+  document.getElementById('kopfZiffern').innerHTML = [1,2,3,4,5].map(n => `<span class="${S.geloest[n] ? '' : 'leer'}">${SYM[R[n].sym]}${S.geloest[n] ? R[n].ziffer : '?'}</span>`).join('');
+  tick();
+}
+function starte(){
+  const t = document.getElementById('teamname').value.trim();
+  if (!t) { document.getElementById('startFehler').textContent = 'Bitte gebt zuerst einen Teamnamen ein.'; return; }
+  S.team = t; S.mitglieder = document.getElementById('mitglieder').value.trim();
+  if (!S.start) S.start = Date.now();
+  speichere(); zeige('hub');
+}
+function baueHub(){
+  const alle = [1,2,3,4,5].every(n => S.geloest[n]);
+  document.getElementById('hubRaster').innerHTML = [1,2,3,4,5].map(n => `<button class="raetsel ${S.geloest[n] ? 'geloest' : ''}" onclick="zeige('r${n}')">
+      <span class="t">${SYM[R[n].sym]} ${n}. ${R[n].titel}</span><span class="s">${S.geloest[n] ? '✓ gelöst – Ziffer ' + R[n].ziffer : R[n].fach}</span></button>`).join('') +
+    `<button class="raetsel tresor" onclick="zeige('tresor')"><span class="t">🔒 Der Tresor</span><span class="s">${alle ? 'Alle Ziffern gefunden – jetzt den Code eingeben!' : 'Erst alle fünf Ziffern finden'}</span></button>`;
+}
+
+/* ---------- Aufgaben bauen ---------- */
+function baueZuordnung(id, daten, namen, wahl, n){
+  document.getElementById(id).innerHTML = daten.map(([t, r], i) => `<div class="karte" id="${id}-${i}"><div class="t">${esc(t)}</div><div class="wahl">` +
+    Object.keys(namen).map(k => `<button class="${wahl[i] === k ? 'an' : ''}" ${S.geloest[n] ? 'disabled' : ''} onclick="S.w${n}[${i}]='${k}';speichere();baueAlle()">${namen[k]}</button>`).join('') + `</div></div>`).join('');
+}
+function baueR5(){
+  document.getElementById('r5fragen').innerHTML = R5.map(([f, o], i) => `<p class="frage">${i + 1}. ${esc(f)}</p><div class="opts">` +
+    o.map((x, j) => `<button class="${S.w5[i] === j ? 'an' : ''}" ${S.geloest[5] ? 'disabled' : ''} onclick="S.w5[${i}]=${j};speichere();baueR5()">${esc(x)}</button>`).join('') + '</div>').join('');
+}
+function baueAlle(){ baueZuordnung('r2karten', R2, R2N, S.w2, 2); baueZuordnung('r3karten', R3, R3N, S.w3, 3); baueR5(); }
+function baueHinweise(n){
+  const k = S.hinweise[n];
+  document.getElementById('h' + n + 'box').innerHTML = R[n].hinweise.slice(0, k).map((h, i) => `<div class="hilfe"><b class="k">Hinweis ${i + 1}</b>${h}</div>`).join('');
+  const b = document.getElementById('hb' + n); b.disabled = k >= 2 || !!S.geloest[n];
+  b.textContent = k >= 2 ? 'Keine weiteren Hinweise' : 'Hinweis ' + (k + 1) + ' anzeigen (−1 Punkt)';
+}
+function hinweis(n){ if (S.hinweise[n] < 2 && !S.geloest[n]) { S.hinweise[n]++; speichere(); baueHinweise(n); } }
+function belohnung(n){
+  if (!S.geloest[n]) { document.getElementById('b' + n).innerHTML = ''; return; }
+  document.getElementById('b' + n).innerHTML = `<div class="belohnung">${SYM[R[n].sym]}<span>Richtig! Eure Ziffer:</span> <b class="z">${R[n].ziffer}</b></div>
+    <div class="hilfe"><b class="k">Zum Merken</b>${R[n].erkl}</div>
+    <div class="leiste"><button class="btn" onclick="zeige('hub')">Zur Übersicht</button><span class="gesendet"></span></div>`;
+}
+
+/* ---------- Prüfen ---------- */
+function pruefe(n){
+  const f = document.getElementById('f' + n); f.textContent = '';
+  let ok = false;
+  if (n === 1) ok = Math.abs(zahl(document.getElementById('a1').value) - 4) < 0.001;
+  if (n === 4) { const v = zahl(document.getElementById('a4').value); ok = Math.abs(v - 9.5) < 0.006; if (!ok && Math.abs(v - 11.31) < 0.02) { f.textContent = 'Fast – aber das sind 19 % vom Endpreis. Die 59,50 € enthalten die Steuer schon!'; return; } }
+  if (n === 2 || n === 3) {
+    const daten = n === 2 ? R2 : R3, wahl = n === 2 ? S.w2 : S.w3;
+    if (Object.keys(wahl).length < daten.length) { f.textContent = 'Ordnet zuerst alle Karten zu.'; return; }
+    const falsch = daten.filter(([t, r], i) => wahl[i] !== r).length;
+    daten.forEach(([t, r], i) => { const e = document.getElementById((n === 2 ? 'r2karten' : 'r3karten') + '-' + i); e.classList.remove('ok', 'no'); });
+    ok = falsch === 0;
+    if (!ok) { f.textContent = falsch === 1 ? 'Eine Karte liegt noch falsch.' : falsch + ' Karten liegen noch falsch.'; return; }
+  }
+  if (n === 5) {
+    if (Object.keys(S.w5).length < R5.length) { f.textContent = 'Beantwortet zuerst alle vier Fragen.'; return; }
+    const falsch = R5.filter((q, i) => S.w5[i] !== q[2]).length;
+    ok = falsch === 0;
+    if (!ok) { f.textContent = falsch === 1 ? 'Eine Antwort ist noch falsch.' : falsch + ' Antworten sind noch falsch.'; return; }
+  }
+  if (!ok) { f.textContent = 'Leider falsch. Versucht es noch einmal!'; return; }
+  S.geloest[n] = true; speichere(); sende();
+  if (n === 2 || n === 3) document.querySelectorAll('#' + (n === 2 ? 'r2karten' : 'r3karten') + ' .karte').forEach(e => e.classList.add('ok'));
+  baueAlle(); baueHinweise(n); belohnung(n); baueKopf();
+}
+
+/* ---------- Tresor ---------- */
+function baueTresor(){
+  document.getElementById('tresorfeld').innerHTML = TRESOR.map((s, i) => `<label>${SYM[s].replace('class="sym"', 'class="sym" style="width:40px;height:40px"')}<input id="t${i}" maxlength="1" inputmode="numeric" oninput="if(this.value.length===1){const n=document.getElementById('t${i + 1}'); if(n) n.focus();}"></label>`).join('');
+}
+function oeffneTresor(){
+  const f = document.getElementById('fT');
+  const code = TRESOR.map((s, i) => document.getElementById('t' + i).value.trim()).join('');
+  const soll = TRESOR.map(s => R[Object.keys(R).find(n => R[n].sym === s)].ziffer).join('');
+  if (code.length < 5) { f.textContent = 'Gebt unter jedes Symbol eine Ziffer ein.'; return; }
+  if (code !== soll) {
+    const fehlen = [1,2,3,4,5].filter(n => !S.geloest[n]).length;
+    f.textContent = fehlen ? `Der Tresor bleibt zu. Euch fehlen noch ${fehlen} Ziffer${fehlen > 1 ? 'n' : ''}.` : 'Der Tresor bleibt zu. Achtet auf die Reihenfolge der Symbole!';
+    return;
+  }
+  S.offen = true; S.ende = Date.now(); speichere(); sende(); zeigeEnde();
+}
+function zeigeEnde(){
+  const gesamt = [1,2,3,4,5].reduce((a, n) => a + punkte(n), 0) + 1;
+  const r = rest(), m = Math.floor(Math.abs(r) / 60), s = Math.abs(r) % 60;
+  document.getElementById('endeBox').innerHTML = `<div class="brief">Der Tresor springt auf: Die Kasse für den Spendenstand, die Genehmigungen und die Schlüssel sind gerettet. Der Weihnachtsmarkt kann öffnen – dank <b>${esc(S.team)}</b>!</div>
+    <p style="font-size:22px"><b>${gesamt} von 16 Punkten</b> · ${r >= 0 ? 'Restzeit ' + m + ':' + String(s).padStart(2, '0') + ' min' : m + ':' + String(s).padStart(2, '0') + ' min über der Zeit'}</p>
+    <p class="gesendet"></p>
+    <div class="hilfe"><b class="k">Für die Besprechung</b>Welche Aufgabe war für euer Team am schwierigsten – und warum? Welche der drei Perspektiven (Wirtschaft, Politik, Gesellschaft) liegt euch am meisten?</div>`;
+  zeige('ende');
+}
+
+/* ---------- Start ---------- */
+lade();
+baueAlle(); [1,2,3,4,5].forEach(n => { baueHinweise(n); belohnung(n); });
+if (S.offen) zeigeEnde();
+else if (S.start) { document.getElementById('teamname').value = S.team; document.getElementById('mitglieder').value = S.mitglieder; zeige('hub'); }
+else zeige('start');
+</script>
+</body>
+</html>
